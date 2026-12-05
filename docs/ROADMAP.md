@@ -41,7 +41,7 @@ New packages are added when there's real integration work to do. Caching, for ex
 
 ## Where things stand
 
-This guide targets **`26.1.1-rc2`**, extending the RC1 foundation with the composed application path described below. [GitHub releases](https://github.com/Clinimatix/Caravel/releases) and [NuGet](https://www.nuget.org/profiles/Clinimatix) are the canonical distribution locations. Broader development is organized into architecture milestones:
+The current prerelease is [**26.1.3-rc3**](https://github.com/Clinimatix/Caravel/releases/tag/v26.1.3-rc3). Pin this version for Bosun and application packages. [GitHub releases](https://github.com/Clinimatix/Caravel/releases) and [NuGet](https://www.nuget.org/profiles/Clinimatix) are the canonical distribution locations. Broader development is organized into architecture milestones:
 
 | Milestone | Focus | Status |
 | --- | --- | --- |
@@ -49,7 +49,7 @@ This guide targets **`26.1.1-rc2`**, extending the RC1 foundation with the compo
 | **M1: Clarion** | EF Core integration, models, queries, timestamps, soft deletes, factories, seeders, migrations and data commands | Done; broader provider coverage continues |
 | **M2: Application services** | Identity, Windows authentication, events, durable queues and workers, scheduling, storage and caching | Largely done; see below |
 | **M3: Developer experience** | `caravel dev`, starter kits, generators, testing helpers, Windows Service and IIS helpers, optional Aspire support | In progress |
-| **M4: Caravel Fathom** | Agent development context first; opt-in application MCP next; model workflows and search after that | Static Bosun manifest in development; later layers planned |
+| **M4: Caravel Fathom** | Agent development context first; opt-in application MCP next; model workflows and search after that | Static Bosun manifest and in-process application tools available in RC3. Network transport and model workflows planned |
 
 Architecture milestones (M0-M4) are separate from release version suffixes: `26.1.0-m1` identifies the first milestone candidate for the 26.1 family, not "milestone 1 only". See the [release policy](RELEASE-POLICY.md) for versioning.
 
@@ -72,34 +72,23 @@ The RC2 candidate includes an optional Bosun `--stack identity` profile: editabl
 
 An optional [Azure Blob adapter](AZURE-STORAGE.md) supplies create-only streaming, native ETag/range/version parameters and a download authorization recipe. Local emulator and transport checks do not qualify cloud identity, scanning or retention. This package is also separate from published RC1.
 
-The proposed next candidate has a [bounded scope and measurable gates](NEXT-RELEASE.md).
+### RC3 additions
 
-### Ordered development-context follow-up
+RC3 includes ordered query slices, transactional mail and notification staging, and explicit synchronous job dispatch. Bosun's [PowerShell installer](INSTALLER.md) supports verified, version-specific setup. The [Fathom tool registry](FATHOM-TOOLS.md) runs inside the application and uses its authorization rules. Bosun exports a model-free project manifest for development tools.
 
-1. Complete combined RC3 source, package, provider, recovery and installed-tool gates,
-   including static manifest declaration boundaries and in-process tool authorization.
-   The synthetic application-policy example covers tenant/resource denial, changing grants,
-   isolated caller scopes and safe errors; carry it into exact-candidate package qualification.
-2. Obtain participating-consumer acceptance using exact packages and preserved application policies.
-   The service-package artifact mode verifies supplied bytes independently of source packing;
-   application-owner acceptance remains a separate gate.
-   Retain per-OS run/manifests/results and independently reconcile artifact provenance.
-3. Qualify container images and installer serving, then freeze scope for RC3 and stable review.
-4. After application acceptance, scope opt-in network MCP authentication, discovery visibility,
-   cancellation and protocol qualification before model workflows. Do not infer transport
-   authorization from successful in-process examples.
+See the [RC3 scope and first stable release criteria](NEXT-RELEASE.md) for package, upgrade and application checks. Network MCP and model workflows remain future work.
 
 ### Coming next
 
-- **Accounts:** passkeys and finished account-management screens built on the native account endpoints
+- **Accounts:** an [editable account-management journey](https://github.com/Clinimatix/Caravel/issues/48) is selected for work after 26.1 stable. Passkeys remain a separate roadmap item
 - **Scheduling:** calendar and time-zone-aware schedules (cron-style)
 - **Storage:** S3 and separately qualified cloud deployment/retention recipes
-- **Queues:** qualify the unreleased explicit synchronous dispatcher; in-memory drivers, batches and chains follow later
+- **Queues:** in-memory drivers, batches and chains
 - **Mail and notifications:** additional mail/SMS providers, in-app inboxes, browser/mobile push, chat channels, delivery receipts and recipient preferences; see [channel plans and current limits](NOTIFICATIONS.md#later-channel-work)
 - **Starter kits:** Blazor and React, richer account screens and external-identity profiles
 - **Deployment helpers:** Windows Service and IIS publishing, and optional Aspire integration
 - **Databases:** MariaDB/MySQL, once an EF Core 10–compatible provider is available (see [database providers](DATABASE-PROVIDERS.md))
-- **Caravel Fathom:** required model-free agent foundation for first stable; application MCP and model workflows staged later (see [next release](NEXT-RELEASE.md))
+- **Caravel Fathom:** opt-in network MCP and application-driven model workflows build on the published in-process foundation
 
 ### Toward stable 26.1
 
@@ -107,7 +96,7 @@ Release qualification covers the exact release commit, supported platforms and d
 
 Work toward stable 26.1 includes the required [minimum AI capability gate](NEXT-RELEASE.md#minimum-ai-capability-gate-for-first-stable), integration feedback, fixes, documentation and upgrade validation. RCs remain public previews, not stable releases or a compatibility commitment. See the [release policy](RELEASE-POLICY.md) and [changelog](../CHANGELOG.md) for status and changes.
 
-Compatible maintenance stays on the current candidate scope: `26.1.1-rc2` is a patch for published `26.1.0-rc2`, not an RC3 feature candidate. A later approved scope advances the RC suffix while carrying forward the numeric patch floor, and stable must not sort below the published candidates. No later scope or release date is implied by the maintenance version.
+The minimum version for first stable is currently `26.1.3`. A higher published patch would raise that floor. See the [release policy](RELEASE-POLICY.md) for version ordering and compatibility.
 
 ## Non-goals
 
