@@ -86,7 +86,7 @@ caravel route:list --project MyApp   # list your routes
 caravel doctor                       # check your setup
 ```
 
-To add Caravel to an existing application, install only the [packages you need](https://www.nuget.org/profiles/Clinimatix) with an exact version, for example `dotnet add package Clinimatix.Caravel.AspNetCore --version 26.1.3-rc3`. Keep all first-party packages on the same version and deliberately review regenerated dependency locks. [Upgrading from RC1](https://github.com/Clinimatix/Caravel/blob/main/docs/UPGRADING.md) covers the earlier API additions and schema changes. [GitHub release ZIPs](https://github.com/Clinimatix/Caravel/releases) remain available for [local-feed installation](https://github.com/Clinimatix/Caravel/blob/main/docs/RELEASE-POLICY.md#using-a-release-zip).
+To add Caravel to an existing application, install only the [packages you need](https://www.nuget.org/profiles/Clinimatix) with an exact version, for example `dotnet add package Clinimatix.Caravel.AspNetCore --version 26.1.3-rc3`. Keep all first-party packages on the same version and deliberately review regenerated dependency locks. [Upgrading to RC3](https://github.com/Clinimatix/Caravel/blob/main/docs/UPGRADING.md) covers package pins, lock files and earlier schema changes. [GitHub release ZIPs](https://github.com/Clinimatix/Caravel/releases) remain available for [local-feed installation](https://github.com/Clinimatix/Caravel/blob/main/docs/RELEASE-POLICY.md#using-a-release-zip).
 
 ## Learn more
 

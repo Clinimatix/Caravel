@@ -52,7 +52,7 @@ dotnet tool install --global Clinimatix.Caravel.Bosun --version 26.1.3-rc3
 caravel new MyApp
 ```
 
-Enable **Include prerelease** when browsing packages in Visual Studio. Pin exact versions and use locked restore in automation. Follow [upgrading from RC1](UPGRADING.md) when updating an existing application. You can also build from source using the [getting started guide](GETTING-STARTED.md).
+Enable **Include prerelease** when browsing packages in Visual Studio. Pin exact versions and use locked restore in automation. Follow [upgrading to RC3](UPGRADING.md) when updating an existing application. You can also build from source using the [getting started guide](GETTING-STARTED.md).
 
 ### Using a release ZIP
 
