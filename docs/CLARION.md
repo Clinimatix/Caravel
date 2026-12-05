@@ -1,8 +1,8 @@
 # Clarion
 
-Clarion is Caravel's data layer. It gives you a friendly way to query and save plain C# models, plus timestamps, soft deletes, factories, and seeders, all built on EF Core 10. Everything EF Core can do is still available when you need it.
+Clarion adds timestamps, soft deletes, factories and seeders to EF Core 10. Query and save plain C# models through a scoped session.
 
-Clarion is the optional `Clinimatix.Caravel.Clarion` package. It works in any .NET app, including console apps and background services, not just Caravel web apps. It never creates databases or runs migrations on its own.
+Install the optional `Clinimatix.Caravel.Clarion` package in a web app, console app or background service. Use EF Core migrations to create and update your database.
 
 ## Getting started
 
@@ -33,10 +33,9 @@ Each DI scope (for a web app, each request) gets its own `IClarion` session, whi
 - If you need other services while configuring the context, use the overload `AddClarion<TContext>((services, options) => ...)`.
 - Sessions aren't thread-safe. Give each concurrent job its own scope.
 
-## Read a count-free slice (unreleased)
+## Read a page without counting all rows
 
-The development branch adds `ToSliceAsync` for lists that need a next page without a total
-count. This API is not included in the published `26.1.1-rc2` package.
+In Caravel 26.1.3-rc3, use `ToSliceAsync` when you only need to know whether another page is available. Use a count query when you need the total number of matching rows.
 
 ```csharp
 var slice = await db.Models<User>()
@@ -57,7 +56,7 @@ the page size fits `Int32`, and the caller's cancellation token.
 The application still owns authorization and tenant filtering. Apply projections before
 ordering when returning a small view model. Use a stable unique ordering; offsets can shift
 when rows are inserted or removed between requests. A slice is not a snapshot or a cursor,
-and it does not make cross-request consistency or permission decisions for your app.
+so concurrent changes can cause a row to appear twice or be skipped.
 
 ## Models
 
@@ -153,28 +152,9 @@ The details:
 
 `ExecuteDelete`, `ExecuteUpdate`, raw SQL, and database triggers skip all of this and behave exactly as they do in plain EF Core, including permanently deleting rows. Use them deliberately.
 
-## Ordered query slices (unreleased)
-
-Use `ToSliceAsync` when a list needs continuation without a total-count query:
-
-```csharp
-var slice = await db.Models<User>()
-    .Where(user => user.Active)
-    .OrderBy(user => user.Name).ThenBy(user => user.Id)
-    .ToSliceAsync(offset: 0, pageSize: 50, cancellationToken: cancellationToken);
-// slice.Items, slice.HasMore and slice.NextOffset describe this window.
-```
-
-Filter and authorize the query first, then supply a deterministic order with a unique
-tie breaker. One query reads at most the requested page size plus one row; it does not
-compute a total. Page sizes range from 1 through 200. Offset plus page size must fit a
-nonnegative `Int32`; cancellation propagates to EF Core. Concurrent inserts/deletes can
-shift offset windows, so this is not a stable cursor or snapshot. Keep existing count
-queries for screens or reports that require complete totals.
-
 ## Factories and seeders
 
-A factory builds test records from a function you supply. `Make` creates them in memory; `AddTo` adds them to the session. Neither one saves, and neither invents random personal data.
+A factory builds test records from a function you supply. `Make` creates them in memory; `AddTo` adds them to the session. Call `SaveChangesAsync` to persist records added to the session.
 
 ```csharp
 var factory = new ModelFactory<User>(index => new User

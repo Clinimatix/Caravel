@@ -1,6 +1,6 @@
 # Bosun data commands
 
-The `caravel` command-line tool can generate models, seeders, factories, and migrations, and manage your database. Migrations run through the standard EF Core tools, so they work exactly as EF Core documents them.
+The `caravel` command-line tool can generate models, seeders, factories, and migrations, and manage your database. Bosun uses your project's local EF Core tool to run migrations.
 
 | Command | What it does | Changes data? |
 | --- | --- | --- |

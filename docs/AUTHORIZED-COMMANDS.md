@@ -8,17 +8,19 @@ This is editable application code in `samples/Caravel.Identity`, using native AS
 
 ## Run the sample
 
-Follow [backend setup](BACKEND-SAMPLE.md#prepare-the-two-database-contexts) to apply both contexts' migrations, then [create a synthetic user](AUTHENTICATION.md#try-the-sample). Upgrading an existing sample also requires applying the new Identity migration deliberately. Runtime startup never applies migrations.
+From the framework root in PowerShell 7, [prepare both database contexts](BACKEND-SAMPLE.md#prepare-the-two-database-contexts). In the same shell, [create a demo user](AUTHENTICATION.md#create-a-demo-user), then return here before starting the app. Upgrading an existing sample also requires applying the new Identity migration deliberately. Runtime startup never applies migrations.
 
-With the same Development environment, database setting and `CARAVEL_DEMO_USER`, create a workspace for that existing user:
+Keep the Development environment and database settings from setup. Set the demo username again, then create a workspace for that account:
 
 ```powershell
+$env:CARAVEL_DEMO_USER = 'demo@example.invalid' # Use the account you created during setup.
 dotnet run --project samples/Caravel.Identity -- --seed-demo-workspace
+Remove-Item Env:CARAVEL_DEMO_USER
 $env:Caravel__RunWorker = 'true'
 dotnet run --project samples/Caravel.Identity -- --urls https://localhost:7246
 ```
 
-Open `https://localhost:7246/work-items`. Sign in, select the item, and enter a completion note. The Development-only seed command refuses a second workspace for that user. No accounts or workspaces are created at startup.
+Open `https://localhost:7246/work-items`. Sign in, select the item, enter a completion note and submit it. The page shows `Completion saved.` and the notice status. Switch away from the window and back to refresh that status. The Development-only seed command refuses a second workspace for that user. No accounts or workspaces are created at startup.
 
 The worker setting runs the counter worker, application outbox relay and notice worker. Leave it false to inspect pending intent. Mail is captured in memory; nothing is sent externally. Capture is bounded, disappears with the process, and is not a delivery log.
 

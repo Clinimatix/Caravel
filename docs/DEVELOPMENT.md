@@ -35,6 +35,4 @@ Stopping is abrupt: in-flight work can be interrupted, so use [durable jobs](QUE
 
 One quirk of `dotnet watch`: if your web app exits, the watcher keeps running and waits for a file change. Bosun treats that as normal, not as a failure. See Microsoft's [dotnet watch documentation](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-watch) for details.
 
-## Not included yet
-
-`caravel dev` currently covers the web app and one worker. Frontend build tools, Docker services, Aspire orchestration and automatic migrations aren't part of it yet. For a single app without supervision, use `caravel serve` or `caravel serve --watch`.
+For a single web app, use `caravel serve` or `caravel serve --watch`.

@@ -1,7 +1,5 @@
 # Design and roadmap
 
-This page explains what Clinimatix Caravel is trying to be, how its packages fit together, what's available today and what's coming next.
-
 ## What Caravel is for
 
 Caravel makes .NET application development more approachable through clear conventions, expressive APIs, integrated tooling and cohesive application services. It builds on ASP.NET Core, the Generic Host, Microsoft.Extensions, EF Core and ASP.NET Core Identity, so applications stay close to the platform and its ecosystem.

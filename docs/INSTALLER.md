@@ -1,9 +1,7 @@
 # Install Bosun with PowerShell
 
 The standalone PowerShell 7 installer for Bosun is available at
-`https://caravel.clinimatix.com/install.ps1`. It installs the reviewed prerelease from an
-embedded catalog of immutable release ZIP checksums and source commits. It does not install
-application libraries, provision a runtime, create a database or install frontend tools.
+`https://caravel.clinimatix.com/install.ps1`. Use it to install the `caravel` command for a specific release. For application libraries, follow the [NuGet instructions](RELEASE-POLICY.md#using-prerelease-packages).
 
 Inspect the [installer source](../scripts/install.ps1) and verify the digest below before
 executing it. Existing applications need their own dependency, recovery-handler and
@@ -29,7 +27,7 @@ Get-Content ./caravel-install.ps1
 ./caravel-install.ps1 -Channel prerelease
 ```
 
-The shorter execution line, once the local script is verified, is:
+To select a specific version, run the verified script with `-Version`:
 
 ```powershell
 ./caravel-install.ps1 -Version 26.1.3-rc3
@@ -65,9 +63,7 @@ file according to your normal review workflow.
 The default `-Channel stable` selects the catalog's reviewed stable release. No stable
 release is cataloged yet, so it stops with guidance instead of silently installing an RC.
 `-Channel prerelease` currently selects `26.1.3-rc3`. `-Version` overrides the channel and
-must match an exact catalog entry. The earlier `26.1.1-rc2` entry remains available for explicit pins and rollback. Unsupported versions fail before download. Channel
-advancement requires a reviewed catalog update after immutable release qualification;
-this change does not publish or invent RC3 packages.
+must match an exact catalog entry. The earlier `26.1.1-rc2` entry remains available for explicit pins and rollback. Unsupported versions fail before download.
 
 The default destination is `$HOME/.caravel/tools/<version>`; `-InstallRoot <directory>`
 selects another writable root. Invoke the printed full path, for example:

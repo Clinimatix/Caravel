@@ -1,6 +1,6 @@
 # Azure Blob storage
 
-The `26.1.0-rc2` candidate adds `Clinimatix.Caravel.Storage.Azure`, an optional disk backed by the official Azure Blob SDK. It is not included in the published RC1 packages. Install it explicitly at the same exact version as your other Caravel packages, using a feed containing that version; see [candidate installation](RELEASE-POLICY.md#using-prerelease-packages). Core and local storage do not depend on Azure.
+Install `Clinimatix.Caravel.Storage.Azure` at the same version as your other Caravel packages to store files in Azure Blob Storage. The adapter is available starting with `26.1.0-rc2`. See [prerelease installation](RELEASE-POLICY.md#using-prerelease-packages).
 
 Use this adapter when an application needs private objects, streamed transfers and reads or deletes tied to a known object revision. The application supplies a `BlobContainerClient` for an existing container and owns its credentials, endpoint, retry policy and provisioning. Registration never creates containers, discovers credentials, changes public access or generates a SAS URL.
 

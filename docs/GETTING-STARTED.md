@@ -1,32 +1,31 @@
 # Getting started with Clinimatix Caravel
 
-This guide covers what happens inside a Caravel web app: how it starts up, how to organize services, and what the framework sets up for you. If you haven't created an app yet, start with the [quick start](../README.md#quick-start).
+Follow the [quick start](../README.md#quick-start) to install the CLI, create a Razor app and check its first route. This guide explains how to choose a starter, register services and map endpoints.
 
 ## Creating and running an app
 
-The [PowerShell installer](INSTALLER.md) provides verified, version-specific Bosun
-installation without changing PATH. Package-feed installation is also available.
-
-This guide targets `26.1.3-rc3`. Install Bosun using a [configured package feed](RELEASE-POLICY.md#using-prerelease-packages) containing that exact version, or run the `caravel` tool from your selected source checkout with `dotnet run --project src/Caravel.Bosun -- <command>`. The table below uses source references; with the installed tool, omit `--framework-source .` to use packages from your configured feed.
+These commands use Bosun `26.1.3-rc3`. Run them from the directory where you want to create the app. Each `caravel new` command creates a new project directory. Choose the starter that matches your application.
 
 | Command | What it does |
 | --- | --- |
-| `new MyApp --framework-source .` | Creates a Razor starter app in a new `MyApp` folder. It never overwrites an existing folder. `--framework-source` points the app at your local checkout instead of NuGet packages. |
-| `new MyApi --stack api --framework-source .` | Creates an API starter with request validation, OpenAPI in Development, and a health endpoint. No Razor or frontend toolchain. |
-| `new MyWorkspace --stack identity --framework-source .` | Creates an editable local Identity/workspace application with browser forms, versioned commands, receipts and background notices. Follow its README for explicit schema/account setup. |
-| `serve --project MyApp` | Runs the app. Add `--watch` to restart when files change. |
-| `dev --project MyApp` | Runs the app with file watching. Add `--worker <project>` to run a background worker alongside it. See [development sessions](DEVELOPMENT.md). |
-| `route:list --project MyApp` | Lists every route, including ones mapped with plain ASP.NET Core (`MapPost`, Razor pages). Add `--json` for machine-readable output. |
-| `doctor` | Checks your SDK and optional tools. It only reads; it never changes anything. |
-| `schema --json` | Describes all commands, for tools and scripts. |
+| `caravel new MyApp` | Creates a Razor Pages web app. |
+| `caravel new MyApi --stack api` | Creates an HTTP API with request validation, OpenAPI in Development and a health endpoint. |
+| `caravel new MyWorkspace --stack identity` | Creates a web app with local accounts, password sign-in and workspace access checks. Follow its README to create the database and a test account. |
+| `caravel serve --project MyApp` | Starts the app. Add `--watch` to restart when files change. |
+| `caravel dev --project MyApp` | Runs the app with file watching. Add `--worker <project>` to run a [background worker](DEVELOPMENT.md) alongside it. |
+| `caravel route:list --project MyApp` | Lists the app's routes, including ASP.NET Core endpoints. Add `--json` for machine-readable output. |
+| `caravel doctor` | Checks the installed SDK and optional tools. |
+| `caravel schema --json` | Describes the CLI commands, their arguments and their effects. |
+
+To run Bosun from a framework checkout, use the [source commands in the quick start](../README.md#quick-start). For a version-specific installation that preserves your PATH, see the [PowerShell installer](INSTALLER.md).
 
 For scripts and tools, `schema --json` describes each argument and option: its .NET `type`, whether it's `required`, and its `arity` (how many values it takes). Each command also lists its `effects`, such as whether it runs your app's code or changes a database, so check those before automating it.
 
-Razor/API starters listen on `https://localhost:7043` and `http://localhost:5043`; the Identity profile uses `https://localhost:7246`. Change `Properties/launchSettings.json` if you run several projects at once. The repository's basic sample app uses ports 7284 and 5284. HTTPS needs a .NET development certificate; if you don't have one, run `dotnet dev-certs https --trust`. Caravel never creates certificates for you.
+The Razor and API starters listen on `https://localhost:7043` and `http://localhost:5043`. The Identity starter uses `https://localhost:7246`. If you need different ports, edit `Properties/launchSettings.json`. For local HTTPS, trust your .NET development certificate with `dotnet dev-certs https --trust`.
 
 The API starter comes with `GET /hello`, `POST /api/greetings` (with a validated `name`) and `GET /health/live`, plus an OpenAPI document at `/openapi/v1.json` in Development. These demo endpoints are public and store nothing. When you're ready to add accounts, ownership checks, request limits and a database, the [backend sample](BACKEND-SAMPLE.md) shows how the pieces fit together.
 
-The optional `identity` stack is included in Bosun `26.1.3-rc3`; published RC1 does not include it. It bundles SQLite migrations, native provider configuration, current workspace authorization and the [authorized-command browser flow](AUTHORIZED-COMMANDS.md). Installed-tool generation works without a checkout. Its small UI supports password sign-in/sign-out; finished account/MFA screens and external identity remain separate integrations. No database, account, credential or cloud resource is created by `caravel new`.
+The Identity starter includes SQLite migrations and a [browser form for authorized commands](AUTHORIZED-COMMANDS.md). To add account management screens, multifactor sign-in or an external identity provider, see [authentication](AUTHENTICATION.md).
 
 ## A typical `Program.cs`
 
@@ -51,8 +50,8 @@ await app.RunAsync();
 
 - `AddCaravel` loads [configuration](CONFIGURATION.md) and registers your service providers.
 - `UseCaravel` adds the standard middleware (see [HTTP defaults](#http-defaults)).
-- `Routes` is Caravel's routing syntax. It produces ordinary ASP.NET Core endpoints, so you can mix it freely with `app.MapGet`, Razor pages, and anything else.
-- `ExportCaravelRoutesAsync` is what makes `caravel route:list` work. Put it after your routes and before `RunAsync`.
+- `Routes` maps ASP.NET Core endpoints. You can use it alongside `app.MapGet` and Razor Pages.
+- Place `ExportCaravelRoutesAsync` after route mapping and before `RunAsync` so `caravel route:list` can inspect the mapped routes.
 
 ## Service providers
 
@@ -113,8 +112,8 @@ The [sample app](../samples/Caravel.App/Program.cs) shows this working end to en
 
 The starter app also adds HTTPS redirection, and the sample publishes an OpenAPI document in Development only.
 
-These are sensible defaults, not a complete security setup. JSON APIs still need authentication, authorization, CORS, and rate-limiting policies that fit your application.
+For a JSON API, configure authentication, authorization, CORS and rate limiting to match the endpoints you expose.
 
 ## Things to know about route inspection
 
-`caravel route:list` runs your `Program.cs` up to the export line, then stops. It doesn't start the web server or run provider boot. Your registration code does run, though, so avoid side effects there (like sending email or writing to a database). If you call `UseCaravelAsync()` before the export line, provider boot runs too.
+`caravel route:list` executes `Program.cs` up to the export call. Registration code runs during inspection, so keep operations such as sending mail or writing to a database out of registration. With `UseCaravel()`, inspection exits before the web server starts and before providers boot. If you call `await app.UseCaravelAsync()` first, providers boot during inspection too.
