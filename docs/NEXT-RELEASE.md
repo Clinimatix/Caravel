@@ -1,4 +1,4 @@
-# Next candidate and first stable release
+# Published RC3 and first stable release
 
 [26.1.3-rc3](https://github.com/Clinimatix/Caravel/releases/tag/v26.1.3-rc3) is published.
 The minimum first-stable version is **26.1.3**. Before release, check the highest published
@@ -76,10 +76,9 @@ exercises these static boundaries through the selected Bosun shim and binds its 
 the consumed package hash. Complete exact-candidate CI and provenance review remain required;
 this check does not establish participating-application acceptance or network MCP behavior.
 
-An opt-in [in-process application tool registry](FATHOM-TOOLS.md) is in development
-ahead of the network transport. RC3 includes its in-process contracts; network
-MCP remains later work. Qualify a synthetic consumer, trusted principal binding, resource-level
-denial, cancellation and safe error presentation before adding a transport.
+RC3 includes an opt-in [in-process application tool registry](FATHOM-TOOLS.md).
+Network MCP remains later work. Its design must cover caller authentication, resource-level
+authorization, cancellation and safe error presentation.
 The compiled [application-policy example](../samples/FathomPolicy/README.md) covers trusted
 scope binding, forged tenant/resource denial, separate read/write grants, permission
 revocation between calls, concurrent scope isolation and safe application errors.

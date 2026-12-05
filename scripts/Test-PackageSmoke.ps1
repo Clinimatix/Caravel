@@ -28,6 +28,10 @@ try {
     }
     if (@(Get-ChildItem -LiteralPath $packages -Filter '*.nupkg').Count -ne $projects.Count) { throw 'Packaged inventory differs from source.' }
     & (Join-Path $PSScriptRoot 'Test-PackagePaths.ps1') -PackageDirectory $packages
+    & (Join-Path $PSScriptRoot 'Test-PackedReadme.Fixtures.ps1')
+    foreach ($package in Get-ChildItem -LiteralPath $packages -Filter '*.nupkg') {
+        & (Join-Path $PSScriptRoot 'Test-PackedReadme.ps1') -PackagePath $package.FullName
+    }
     # Never reuse an earlier package with the same pre-alpha version from a global cache.
     $env:NUGET_PACKAGES = Join-Path $run 'package-cache'
     $toolPackages = @(Get-ChildItem -LiteralPath $packages -Filter 'Clinimatix.Caravel.Bosun.*.nupkg')
