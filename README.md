@@ -60,10 +60,10 @@ It is organized into optional packages, so you can take as much or as little as 
 
 You'll need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). Nothing else is required: no database server, Node, or Docker.
 
-The current prerelease is **[`26.1.3-rc3`](https://github.com/Clinimatix/Caravel/releases/tag/v26.1.3-rc3)**. All thirteen packages are available on NuGet; pin the exact version when installing Bosun or libraries. [GitHub releases](https://github.com/Clinimatix/Caravel/releases) and [NuGet](https://www.nuget.org/profiles/Clinimatix) are the canonical distribution locations; see [prerelease installation](https://github.com/Clinimatix/Caravel/blob/main/docs/RELEASE-POLICY.md#using-prerelease-packages).
+These packages target 26.1.3. Use a configured feed containing this exact version for the Quick start commands. The published prerelease is [26.1.3-rc3](https://github.com/Clinimatix/Caravel/releases/tag/v26.1.3-rc3).
 
 ```powershell
-dotnet tool install --global Clinimatix.Caravel.Bosun --version 26.1.3-rc3
+dotnet tool install --global Clinimatix.Caravel.Bosun --version 26.1.3
 caravel new MyApp
 caravel serve --project MyApp
 ```
@@ -86,7 +86,7 @@ caravel route:list --project MyApp   # list your routes
 caravel doctor                       # check your setup
 ```
 
-To add Caravel to an existing application, install only the [packages you need](https://www.nuget.org/profiles/Clinimatix) with an exact version, for example `dotnet add package Clinimatix.Caravel.AspNetCore --version 26.1.3-rc3`. Keep all first-party packages on the same version and deliberately review regenerated dependency locks. [Upgrading to RC3](https://github.com/Clinimatix/Caravel/blob/main/docs/UPGRADING.md) covers package pins, lock files and earlier schema changes. [GitHub release ZIPs](https://github.com/Clinimatix/Caravel/releases) remain available for [local-feed installation](https://github.com/Clinimatix/Caravel/blob/main/docs/RELEASE-POLICY.md#using-a-release-zip).
+To add Caravel to an existing application, install only the [packages you need](https://www.nuget.org/profiles/Clinimatix) with an exact version, for example `dotnet add package Clinimatix.Caravel.AspNetCore --version 26.1.3`. Keep all first-party packages on the same version and deliberately review regenerated dependency locks. [Upgrading to RC3](https://github.com/Clinimatix/Caravel/blob/main/docs/UPGRADING.md) covers package pins, lock files and earlier schema changes. [GitHub release ZIPs](https://github.com/Clinimatix/Caravel/releases) remain available for [local-feed installation](https://github.com/Clinimatix/Caravel/blob/main/docs/RELEASE-POLICY.md#using-a-release-zip).
 
 ## Learn more
 
