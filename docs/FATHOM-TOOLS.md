@@ -90,8 +90,3 @@ checks current per-resource read/write grants and formats safe application error
 source and package-consumer tests cover revocation between calls and overlapping scopes.
 The application still owns authenticated session validity and atomic permission checks
 at a write boundary; the registry does not supply either guarantee.
-
-[Laravel MCP](https://laravel.com/framework/docs/13.x/mcp) provides useful reference
-conventions for explicit tools, authorization and annotations. Its
-[AI SDK](https://laravel.com/framework/docs/13.x/ai-sdk) documents model workflows and
-fakes; those are separate from this in-process registry.

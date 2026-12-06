@@ -89,10 +89,9 @@ Transport failures throw `MailDeliveryException` with a redacted message and no 
 
 Native Identity confirmation/reset endpoints can use a normal `IEmailSender<TUser>` adapter around `IMailSender`; the [Identity sample](../samples/Caravel.Identity/) demonstrates this composition. Mail does not depend on ASP.NET Core or require a particular account UI.
 
-## Stage mail with application changes (unreleased)
+## Stage mail with application changes
 
-When an application change and its message must commit together, use the existing
-[transactional outbox](QUEUES.md) through `QueuedMail.StageAsync`. Register
+In `26.1.3-rc3`, use `QueuedMail.StageAsync` to save a change and its outgoing message in the same database transaction. The [transactional outbox](QUEUES.md) holds the message until a relay forwards it to the queue. Register
 `AddCaravelOutbox<AppDbContext>()`, include `AddCaravelOutbox()` in that context's model,
 and deliberately prepare its schema. Mail jobs, the database queue and an `IMailSender`
 still require their ordinary registrations.

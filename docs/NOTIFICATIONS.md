@@ -41,7 +41,7 @@ await queued.EnqueueAsync("sms", content, recipient,
 
 Each channel gets its own job and idempotency key. If SMS fails after mail succeeds, retrying the SMS job does not resend the mail job. There is no implicit fan-out, fallback provider or transaction spanning several external deliveries. Queue acceptance means the job is stored, not that a recipient has received it. Channel-specific destination validation runs when the worker sends the message; applications should validate user-supplied delivery routes before accepting them.
 
-The stable job name is `caravel.notification.deliver.v1`. Its `NotificationDeliveryJob` can also be staged through the [transactional outbox](QUEUES.md) when notification intent must commit together with application data. Keep the channel name and payload compatible while queued jobs remain.
+The stable job name is `caravel.notification.deliver.v1`. To save the notification with an application change in `26.1.3-rc3`, use `QueuedNotifications.StageAsync` with the same application outbox. See [staging mail and notifications](MAIL.md#stage-mail-with-application-changes). Keep the channel name and payload compatible while queued jobs remain.
 
 Queues retain destination addresses and message content. Choose access controls and retention accordingly. The queue's configured payload limit applies, including JSON overhead. Prefer short notifications linking to authenticated application content rather than placing large or sensitive records in messages.
 
@@ -79,4 +79,4 @@ The notification tests exercise explicit routing, malformed destinations, cancel
 
 ## Later channel work
 
-The following remain planned, not implemented: additional first-party SMS adapters such as Vonage or Azure Communication Services; database/in-app inboxes; browser and mobile push; chat, WhatsApp and RCS channels; delivery receipts; and notification preferences or quiet-hour policies. These should remain optional integrations with explicit delivery semantics, not a mandatory provider network.
+The following remain planned, not implemented: additional first-party SMS adapters such as Vonage or Azure Communication Services; database/in-app inboxes; browser and mobile push; chat, WhatsApp and RCS channels; delivery receipts; and notification preferences or quiet-hour policies.

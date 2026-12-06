@@ -52,6 +52,4 @@ dotnet test tests/Caravel.Core.Tests -c Release --filter FullyQualifiedName~Appl
 ```
 
 The existing `scripts/Test-ServicePackages.ps1` also compiles this same example and tests
-against supplied Core package bytes in an isolated cache. See the [release gates](../../docs/NEXT-RELEASE.md)
-for expected commit and artifact verification. These synthetic checks do not establish
-an application's authentication, database transaction, session lifecycle or deployment acceptance.
+against supplied Core package bytes in an isolated cache. See [Testing Caravel](../../docs/TESTING.md#package-and-end-to-end-checks) for package test commands.

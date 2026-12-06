@@ -56,6 +56,6 @@ Snapshots larger than one MiB are rejected at registration. The queue can config
 
 ## What the scheduler doesn't do
 
-A job from one slot can still be running when the next slot's job starts. The scheduler doesn't add global locks or a workflow engine, so if two jobs must never overlap, coordinate that in your app.
+Jobs from consecutive slots can overlap. If only one may run at a time, coordinate access in your handler.
 
 It also doesn't create operating-system scheduled tasks; it runs inside your .NET host. Calendar and time-zone-aware schedules are on the [roadmap](ROADMAP.md).

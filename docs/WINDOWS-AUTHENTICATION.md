@@ -43,7 +43,7 @@ The method returns ASP.NET Core's `AuthenticationBuilder`. Its optional callback
 
 **Linux/macOS:** Negotiate can use Kerberos, but joining/configuring the realm and protecting its keytab are deployment work. Group roles need explicit LDAP configuration; do not assume Windows group behavior appears automatically.
 
-These requirements, including protocol and host differences, are covered in Microsoft's [Windows authentication guide](https://learn.microsoft.com/en-us/aspnet/core/security/authentication/windowsauth?view=aspnetcore-10.0). This package does not change IIS, directory entries, SPNs, keytabs or OS settings. Bosun does not yet offer a `--auth windows` starter switch.
+For deployment instructions for your host, see Microsoft's [Windows authentication guide](https://learn.microsoft.com/en-us/aspnet/core/security/authentication/windowsauth?view=aspnetcore-10.0).
 
 ## Protect browser requests
 

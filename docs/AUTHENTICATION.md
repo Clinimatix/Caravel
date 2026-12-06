@@ -65,7 +65,7 @@ Confirmation and reset tokens come from native Identity token providers. A succe
 
 Password login must return a distinct pending result when `PasswordSignInAsync` reports `RequiresTwoFactor`; the sample returns 202 with `{ "requiresTwoFactor": true }`. Identity issues a five-minute continuation cookie, which does not authorize application requests. Submit a TOTP authenticator code or a single-use recovery code to `/mfa/login` using that browser's cookies. Both invalid-code paths enforce account lockout. Caravel binds the continuation cookie to the security stamp, so revoking sessions also invalidates unfinished logins.
 
-Enrollment requires an authenticated account and its current password. Show `sharedKey` only to that user, let them add it to their authenticator, then submit a current code to enable MFA. The framework delegates key generation and TOTP verification to Identity. There is no SMS fallback or custom cryptography.
+Enrollment requires an authenticated account and its current password. Show `sharedKey` only to that user, let them add it to their authenticator, then submit a current code to enable MFA. Identity generates the key and verifies the time-based codes. A user who loses their authenticator needs a recovery code.
 
 Save the recovery codes when they are first returned. Enabling MFA, replacing recovery codes and disabling MFA sign the caller out and revoke other sessions. Replacing codes or disabling MFA requires both the current password and an authenticator code or an unused recovery code. To rotate an authenticator key, disable and enroll again; MFA is off between those steps. Each recovery code is consumed once: recovering a lost authenticator requires one code for sign-in and another for disabling MFA or replacing the remaining codes. Losing both the authenticator and the recovery codes needs an application-owned, verified account-recovery process; this package does not supply an administrative bypass.
 
@@ -113,8 +113,13 @@ $env:Caravel__IdentityDatabase = Join-Path (Get-Location) 'artifacts/identity-de
 dotnet tool restore
 dotnet ef database update --project samples/Caravel.Identity --context IdentityContext
 dotnet ef database update --project samples/Caravel.Identity --context QueueDbContext
+```
 
-# Use a made-up account and a password created just for this demo.
+### Create a demo user
+
+In the same PowerShell session, create an account in the database you just prepared. Choose a new password for this demo account.
+
+```powershell
 $env:CARAVEL_DEMO_USER = 'demo@example.invalid'
 $env:CARAVEL_DEMO_PASSWORD = Read-Host 'Demo password (12+ characters)' -MaskInput
 try {
@@ -122,6 +127,11 @@ try {
 } finally {
     Remove-Item Env:CARAVEL_DEMO_PASSWORD, Env:CARAVEL_DEMO_USER
 }
+```
+
+### Start the Identity sample
+
+```powershell
 dotnet run --project samples/Caravel.Identity -- --urls https://localhost:7246
 ```
 

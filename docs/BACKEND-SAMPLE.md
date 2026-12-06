@@ -1,6 +1,6 @@
 # A small backend, end to end
 
-The Identity sample shows the main pieces of a Caravel backend working together: sign-in, an authenticated API, a durable queue and per-user reports. Its data model is deliberately tiny. Users submit counter events, each adding a quantity from 1 to 1000, which keeps the interesting parts in view: retries, duplicates, crashes and ownership.
+The Identity sample shows the main pieces of a Caravel backend working together: sign-in, an authenticated API, a durable queue and per-user reports. Each signed-in user submits counter events with a quantity from 1 to 1000. Follow one event from the API through the queue to see how the report counts it once, even if the worker retries.
 
 The sample lives in `samples/Caravel.Identity`, alongside the notes and account endpoints described in the [authentication guide](AUTHENTICATION.md). It uses local Identity cookies; each signed-in user owns their own events.
 
@@ -23,7 +23,7 @@ dotnet ef database update --project samples/Caravel.Identity --context QueueDbCo
 
 The sample also accepts `Caravel:DatabaseProvider` set to `sqlserver` or `postgres`. For those providers, `Caravel:IdentityDatabase` is a connection string instead of a file path. Generate and review provider-specific migrations for both contexts in your own application; do not apply the included SQLite migrations to a server database. The [packaged backend tests](TESTING.md#test-against-sql-server-and-postgresql) demonstrate this using disposable copies and databases.
 
-Follow [the authentication guide](AUTHENTICATION.md#try-the-sample) to create a demo user. There are no built-in credentials, and registration is disabled by default. The same guide explains how to opt into registration, confirmation email and MFA.
+In the same shell, [create a demo user](AUTHENTICATION.md#create-a-demo-user) in the database you just prepared, then return here to start the worker. There are no built-in credentials, and registration is disabled by default. The same guide explains how to opt into registration, confirmation email and MFA.
 
 To run this demo with its queue worker enabled:
 

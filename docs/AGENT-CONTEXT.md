@@ -1,6 +1,6 @@
 # Caravel Fathom: agent development context
 
-Caravel Fathom begins with agent-friendly development context. Give a coding assistant a small, model-free description of a project's declared Caravel packages:
+Use Fathom to see which Caravel packages a project declares and which commands the installed CLI supports.
 
 ```sh
 caravel agent:manifest --project ./MyApp/MyApp.csproj --json
@@ -46,11 +46,4 @@ dependency diagnostic processes, so review its output before sharing it.
 
 `route:list --project ... --json` uses the existing route exporter. It builds and executes
 application startup code and may restore dependencies even though it does not start the
-host. Review and authorize the project before using it. The manifest does not assert that
-an exporter is configured, expose routes or claim startup code is free of side effects.
-No database schema inspection, arbitrary execution tool or database-write tool is added.
-
-This foundation supplies development context, not an MCP server, model workflow, semantic
-search stack or complete AI integration. Application tools/MCP and model workflows are
-separate opt-in stages of Caravel Fathom in the [release plan](NEXT-RELEASE.md). The suite
-name does not change `agent:manifest`, its version 1 schema identifiers or package names.
+host. Review and authorize the project before using it. To register operations that an application can call, see [Fathom application tools](FATHOM-TOOLS.md).
