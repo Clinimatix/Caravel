@@ -1,12 +1,10 @@
 # Clinimatix Caravel
 
-**Expressive applications. Native .NET foundations.**
-
-Clinimatix Caravel is an open-source application framework that brings expressive routing, approachable data access, and integrated command-line tools to .NET. Inspired by Laravel's attention to developer experience, it builds on ASP.NET Core and Entity Framework Core, so the .NET tools and libraries you already know stay within reach.
-
-Use the whole framework, or pick just the packages you need.
+Clinimatix Caravel is an open-source framework for building .NET applications with ASP.NET Core and Entity Framework Core. Inspired by Laravel, it offers named routes, data access and a command-line tool for creating and running apps. Choose the packages your app needs.
 
 Caravel **26.1 is a release candidate**. [Features](#what-you-can-build) · [Quick start](#quick-start) · [Documentation](https://github.com/Clinimatix/Caravel/blob/main/docs/README.md) · [Status](#project-status)
+
+In a web app's `Program.cs`, this route responds to `GET /hello/Ada` with `Hello, Ada!`.
 
 ```csharp
 using Caravel.AspNetCore;
@@ -20,25 +18,25 @@ app.Routes(routes =>
     routes.Get("/hello/{name}", (string name) => $"Hello, {name}!")
         .Name("greeting"));
 
-// Lets `caravel route:list` inspect your routes; otherwise does nothing.
+// Let `caravel route:list` inspect the routes without starting the web server.
 if (await app.ExportCaravelRoutesAsync(args)) return;
 await app.RunAsync();
 ```
 
 ## What you can build
 
-- **Expressive routing.** Typed handlers, named routes, and route groups, with ASP.NET Core authorization and metadata at hand.
+- **Routing.** Define typed handlers, name routes and group endpoints. Apply ASP.NET Core authorization policies to your routes.
 - **Clarion data access.** Query plain C# models with LINQ, and add timestamps, soft deletes, factories, and seeders. EF Core's relationships, transactions, and concurrency controls are still there when you need them. [Meet Clarion](https://github.com/Clinimatix/Caravel/blob/main/docs/CLARION.md).
 - **Bosun tooling.** The `caravel` command creates Razor or API apps, runs development sessions, lists routes, generates models, jobs and listeners, and manages migrations. [Data commands](https://github.com/Clinimatix/Caravel/blob/main/docs/BOSUN-DATA.md) · [Development sessions](https://github.com/Clinimatix/Caravel/blob/main/docs/DEVELOPMENT.md).
-- **Authentication that fits .NET.** Local Identity accounts with opt-in registration, email confirmation, password recovery and authenticator-app MFA, Windows authentication for intranets, and recipes for OpenID Connect sign-in and bearer-token APIs. [Set up authentication](https://github.com/Clinimatix/Caravel/blob/main/docs/AUTHENTICATION.md).
-- **Simple events.** Dispatch events to ordered, scoped listeners and test them with a recording fake. [Use events](https://github.com/Clinimatix/Caravel/blob/main/docs/EVENTS.md).
-- **Durable background work.** Save typed jobs in your database, renew leases for longer work, retry failures, replay dead letters, and enqueue recurring work on fixed intervals. An application outbox commits dispatch intent alongside business data. [Queues](https://github.com/Clinimatix/Caravel/blob/main/docs/QUEUES.md) · [Scheduling](https://github.com/Clinimatix/Caravel/blob/main/docs/SCHEDULING.md).
+- **Authentication.** Local Identity accounts with opt-in registration, email confirmation, password recovery and authenticator-app MFA, Windows authentication for intranets, and recipes for OpenID Connect sign-in and bearer-token APIs. [Set up authentication](https://github.com/Clinimatix/Caravel/blob/main/docs/AUTHENTICATION.md).
+- **Events.** Dispatch events to ordered, scoped listeners and test them with a recording fake. [Use events](https://github.com/Clinimatix/Caravel/blob/main/docs/EVENTS.md).
+- **Durable background work.** Save typed jobs in your database, renew leases for longer work, retry failures, replay dead letters, and enqueue recurring work on fixed intervals. Use an outbox to save a pending job in the same transaction as the data change that triggered it. [Queues](https://github.com/Clinimatix/Caravel/blob/main/docs/QUEUES.md) · [Scheduling](https://github.com/Clinimatix/Caravel/blob/main/docs/SCHEDULING.md).
 - **Mail and notifications.** Compose transactional email with templates and attachments, queue delivery, and choose replaceable mail or SMS channels. Development captures make messages easy to test. [Mail](https://github.com/Clinimatix/Caravel/blob/main/docs/MAIL.md) · [Notifications](https://github.com/Clinimatix/Caravel/blob/main/docs/NOTIFICATIONS.md).
 - **Storage disks.** Stream files into named, application-owned directories with safe, create-only writes, or opt into [Azure Blob storage](https://github.com/Clinimatix/Caravel/blob/main/docs/AZURE-STORAGE.md) with native conditional transfers. [Use storage](https://github.com/Clinimatix/Caravel/blob/main/docs/STORAGE.md).
-- **A cohesive foundation.** Service providers, async startup, `.env` configuration, built-in validation, consistent HTTP errors, and queue metrics through standard .NET diagnostics.
-- **Practical starting points.** Razor and API starters, an optional Identity starter with a browser command flow, data and worker samples, and an [authenticated backend sample](https://github.com/Clinimatix/Caravel/blob/main/docs/BACKEND-SAMPLE.md) that takes you from sign-in to durable processing to reporting.
+- **Application services.** Service providers, async startup, `.env` configuration, built-in validation, consistent HTTP errors, and queue metrics through standard .NET diagnostics.
+- **Starters and samples.** Razor and API starters, an optional Identity starter with a browser command flow, data and worker samples, and an [authenticated backend sample](https://github.com/Clinimatix/Caravel/blob/main/docs/BACKEND-SAMPLE.md) that takes you from sign-in to durable processing to reporting.
 
-It is organized into optional packages, so you can take as much or as little as you like:
+The packages are available on NuGet.
 
 | Package | What it gives you |
 | --- | --- |
@@ -58,9 +56,9 @@ It is organized into optional packages, so you can take as much or as little as 
 
 ## Quick start
 
-You'll need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). Nothing else is required: no database server, Node, or Docker.
+Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). The starter uses HTTPS. If you haven't set up a local development certificate, run `dotnet dev-certs https --trust`.
 
-The current prerelease is **[`26.1.3-rc3`](https://github.com/Clinimatix/Caravel/releases/tag/v26.1.3-rc3)**. All thirteen packages are available on NuGet; pin the exact version when installing Bosun or libraries. [GitHub releases](https://github.com/Clinimatix/Caravel/releases) and [NuGet](https://www.nuget.org/profiles/Clinimatix) are the canonical distribution locations; see [prerelease installation](https://github.com/Clinimatix/Caravel/blob/main/docs/RELEASE-POLICY.md#using-prerelease-packages).
+From the directory where you want to create `MyApp`, install Bosun (the `caravel` CLI), create a Razor app and start it. Pin the tool and packages to the same release, currently [`26.1.3-rc3`](https://github.com/Clinimatix/Caravel/releases/tag/v26.1.3-rc3).
 
 ```powershell
 dotnet tool install --global Clinimatix.Caravel.Bosun --version 26.1.3-rc3
@@ -68,25 +66,18 @@ caravel new MyApp
 caravel serve --project MyApp
 ```
 
-You can also run directly from a source checkout of the revision you intend to use:
+Open the HTTPS address printed by the server. On the `MyApp` home page, follow **Try the named endpoint** to `/hello`. It returns `Hello from Clinimatix Caravel`. Press Ctrl+C to stop the server, then run `caravel route:list --project MyApp` from the same directory. Look for the `GET /hello` route named `hello`.
+
+To use a local framework checkout instead, run these commands from its root:
 
 ```powershell
-# Run from the root of your selected framework checkout.
-# Create a new app that references this checkout, then run it
 dotnet run --project src/Caravel.Bosun -- new MyApp --framework-source .
 dotnet run --project src/Caravel.Bosun -- serve --project MyApp
 ```
 
-Building a backend? Add `--stack api` for request validation, OpenAPI and a health endpoint. Choose `caravel new MyWorkspace --stack identity` for editable local accounts, current workspace authorization, versioned commands, durable receipts and a browser form. Follow the generated README to restore tools, review/apply migrations and seed a synthetic account explicitly. Use `dev --project MyApp` when you want .NET to watch for changes.
+Use `caravel new MyApi --stack api` for an API with request validation, OpenAPI and a health endpoint. Use `caravel new MyWorkspace --stack identity` for a web app with password sign-in and workspace access checks. Its generated README explains how to create the database and a test account. For file watching, run `caravel dev --project MyApp`.
 
-Other handy commands:
-
-```powershell
-caravel route:list --project MyApp   # list your routes
-caravel doctor                       # check your setup
-```
-
-To add Caravel to an existing application, install only the [packages you need](https://www.nuget.org/profiles/Clinimatix) with an exact version, for example `dotnet add package Clinimatix.Caravel.AspNetCore --version 26.1.3-rc3`. Keep all first-party packages on the same version and deliberately review regenerated dependency locks. [Upgrading to RC3](https://github.com/Clinimatix/Caravel/blob/main/docs/UPGRADING.md) covers package pins, lock files and earlier schema changes. [GitHub release ZIPs](https://github.com/Clinimatix/Caravel/releases) remain available for [local-feed installation](https://github.com/Clinimatix/Caravel/blob/main/docs/RELEASE-POLICY.md#using-a-release-zip).
+To add Caravel to an existing application, install only the [packages you need](https://www.nuget.org/profiles/Clinimatix) with an exact version, for example `dotnet add package Clinimatix.Caravel.AspNetCore --version 26.1.3-rc3`. Keep all first-party packages on the same version and review regenerated lock files. [Upgrading to RC3](https://github.com/Clinimatix/Caravel/blob/main/docs/UPGRADING.md) covers package pins, lock files and earlier schema changes. [GitHub release ZIPs](https://github.com/Clinimatix/Caravel/releases) remain available for [local-feed installation](https://github.com/Clinimatix/Caravel/blob/main/docs/RELEASE-POLICY.md#using-a-release-zip).
 
 ## Learn more
 
@@ -101,14 +92,12 @@ To add Caravel to an existing application, install only the [packages you need](
 
 ## Project status
 
-**`26.1.3-rc3`** is published for prerelease evaluation, with the model-free Fathom development foundation and the in-process application tool registry. The earlier **`26.1.3-rc2`** maintenance release fixes account-recovery recipient handling and services .NET/ASP.NET Core dependencies to 10.0.15, preserving SqlClient 6.1.8, RC2 APIs and the .NET 10 baseline. Published RC2 packages remain unchanged. Caravel includes the application foundation, Clarion data layer, authentication, durable background work, mail and notifications, and Bosun tooling. Work toward stable focuses on fixes, upgrade validation and real-application feedback. See the [changelog](https://github.com/Clinimatix/Caravel/blob/main/CHANGELOG.md).
+**`26.1.3-rc3`** is available for prerelease evaluation. It adds [Fathom](https://github.com/Clinimatix/Caravel/blob/main/docs/FATHOM-TOOLS.md) commands for inspecting projects and a registry for tools an application can expose. The [changelog](https://github.com/Clinimatix/Caravel/blob/main/CHANGELOG.md) lists changes by release, including the account-recovery fix in `26.1.3-rc2`.
 
 - **Databases:** SQL Server, PostgreSQL, and SQLite are supported and tested. MariaDB is planned once an EF Core 10–compatible provider is available. See [database providers](https://github.com/Clinimatix/Caravel/blob/main/docs/DATABASE-PROVIDERS.md).
 - **Integration limits:** the Identity starter provides password sign-in/sign-out and work-item forms; complete account/MFA screens and external identity need application integration. Azure credentials, provisioning, scanning and cloud retention require separate setup and qualification.
-- **Coming next:** passkeys, calendar scheduling, additional cloud storage, more notification channels and starter kits, and AI tooling. See the [roadmap](https://github.com/Clinimatix/Caravel/blob/main/docs/ROADMAP.md).
-- **Adoption:** ready for deliberate prerelease evaluation and integration, with exact version pins and a rollback plan. This is not yet a stable release or compatibility commitment; see [versions and releases](https://github.com/Clinimatix/Caravel/blob/main/docs/RELEASE-POLICY.md).
-
-This version is a fresh start that replaces an earlier prototype.
+- **Planned work:** see the [roadmap](https://github.com/Clinimatix/Caravel/blob/main/docs/ROADMAP.md) for features under consideration.
+- **Evaluating a prerelease:** pin the version and keep a rollback plan. See [versions and releases](https://github.com/Clinimatix/Caravel/blob/main/docs/RELEASE-POLICY.md) for compatibility and support.
 
 ## License and stewardship
 

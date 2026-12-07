@@ -1,6 +1,6 @@
 # Versions and releases
 
-Clinimatix Caravel moves from milestone releases to release candidates to stable releases. This page explains what each stage promises and how to install prerelease packages.
+Clinimatix Caravel moves from milestone releases to release candidates to stable releases.
 
 ## Version numbers
 
@@ -21,8 +21,6 @@ Stable removes the prerelease suffix at a numeric version no lower than the high
 Compatibility is promised within each stable release family. Moving from `26.1` to `26.2` is a deliberate upgrade: breaking changes are allowed when justified and must have migration guidance. Patch releases preserve documented APIs and minimum platform requirements. This is calendar versioning with NuGet-compatible syntax, not a claim of Semantic Versioning compatibility rules. Review migration notes when moving between families; do not assume every `26.*` package is interchangeable.
 
 A family takes the year of its first published milestone, RC or stable release and keeps it afterward. A fix for 26.2 published in January 2027 is still `26.2.1`; the first new family begun in 2027 is `27.1`. The calendar never forces a release or extends a family's support lifetime.
-
-A few details worth knowing:
 
 - **Milestone releases and architecture milestones are different things.** The roadmap's M0–M4 describe feature areas. The `-m1` in `26.1.0-m1` is just a release counter. The maturity stages are milestone, RC and stable; there is no separate 0.x stage.
 - **Suffixes sort as text.** NuGet sorts `m10` before `m2`, so pin exact versions rather than relying on "latest prerelease".

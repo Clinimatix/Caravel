@@ -1,6 +1,6 @@
 # Clinimatix Caravel documentation
 
-New here? Start with the [repository README](../README.md) and its quick start.
+[Create and run your first app](../README.md#quick-start).
 
 ## The basics
 
@@ -41,7 +41,7 @@ New here? Start with the [repository README](../README.md) and its quick start.
 
 ## Putting it together
 
-- [Backend sample](BACKEND-SAMPLE.md): sign-in, durable ingestion and reporting working together
+- [Backend sample](BACKEND-SAMPLE.md): sign-in, queue a counter event and read the signed-in user's report
 - [Authorized commands](AUTHORIZED-COMMANDS.md): workspace access, edit conflicts, retry receipts and background notices in a small browser application
 
 ## About the project

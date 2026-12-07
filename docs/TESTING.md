@@ -1,7 +1,5 @@
 # Testing Caravel
 
-The manual full build also exercises a disposable SQL Server and PostgreSQL worker fixture in a non-root Linux runtime image. It sends SIGTERM after the handler saves its result, observes cooperative cancellation and an unacknowledged lease, then recovers through fresh processes after expiry. Repeated enqueue and recovery preserve the saved result exactly once through the application's idempotency key. The fixture uses the supplied candidate Queues package and checks the restored package graph; it does not publish an image or establish application deployment acceptance.
-
 This guide is for contributors. It explains how to build and test the framework locally and which extra checks to run for different kinds of changes.
 
 ## Build and run the tests
@@ -14,9 +12,9 @@ dotnet build Caravel.slnx -c Release --no-restore
 dotnet test Caravel.slnx -c Release --no-build --no-restore
 ```
 
-A clean build should finish with zero warnings; please keep it that way. Tests use temporary files and SQLite databases, and clean up after themselves.
+The build should finish with zero warnings. Tests use temporary files and SQLite databases, and clean up after themselves.
 
-A handful of database tests are skipped unless you point them at SQL Server or PostgreSQL (see [below](#test-against-sql-server-and-postgresql)). A skipped test is reported as skipped, never as passed.
+A handful of database tests are skipped unless you point them at SQL Server or PostgreSQL (see [below](#test-against-sql-server-and-postgresql)).
 
 ## Package and end-to-end checks
 
@@ -118,7 +116,7 @@ Some Bosun tests start and stop child processes. When you run the suite inside a
 
 ## Worker container shutdown
 
-The provider suite also exercises Generic Host shutdown on SQLite, SQL Server and
+The provider suite exercises Generic Host shutdown on SQLite, SQL Server and
 PostgreSQL. It waits for a handler to persist a synthetic result, stops the host, and
 checks both throwing and normally returning cancellation paths. The interrupted lease
 must retain its attempt and availability without a failure or acknowledgement. A fresh
@@ -130,7 +128,7 @@ configurations to run the provider contracts against isolated NuGet packages. Su
 candidate mode verifies declared source revisions and restored archive hashes, with no
 source project references. The full CI provider job consumes the retained Windows-built
 packages and exports `Provider.trx` alongside its package evidence; skipped provider tests
-fail that qualification. These checks do not establish application deployment acceptance.
+fail that qualification.
 
 `Test-WorkerContainer.ps1` exercises the supplied Queues package in a disposable, non-root
 Linux runtime image. Alongside crash recovery and idle shutdown, it sends SIGTERM while a

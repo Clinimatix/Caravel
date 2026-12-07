@@ -2,7 +2,7 @@
 
 Use OpenID Connect (OIDC) when people should sign in to your Caravel web app with an account they already have, such as a Microsoft Entra ID, Okta or Auth0 account. The identity provider handles passwords and sign-in policies; your app checks the result and starts its own secure browser session.
 
-You don't need a Caravel package for this. ASP.NET Core's `AddCookie` and `AddOpenIdConnect` already do the work, and the [Caravel.Oidc sample](../samples/Caravel.Oidc/Program.cs) shows a careful, locked-down setup for an administration site. If your API receives access tokens instead of browser sign-ins, see [service authentication](SERVICE-AUTHENTICATION.md).
+You don't need a Caravel package for this. ASP.NET Core's `AddCookie` and `AddOpenIdConnect` already do the work, and the [Caravel.Oidc sample](../samples/Caravel.Oidc/Program.cs) shows the configuration for an administration site. If your API receives access tokens instead of browser sign-ins, see [service authentication](SERVICE-AUTHENTICATION.md).
 
 ## Run the sample with your provider
 

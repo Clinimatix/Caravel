@@ -219,8 +219,16 @@ public static class Program
                 """);
             File.WriteAllText(Path.Combine(staging, ".gitignore"), "bin/\nobj/\n.env\n.env.*\n!.env.example\n");
             File.WriteAllText(Path.Combine(staging, ".env.example"), $"APP_NAME={name}\n");
-            File.WriteAllText(Path.Combine(staging, "README.md"), $"# {name}\n\nBuilt with the Clinimatix Caravel framework: expressive routing, integrated tooling, and native .NET foundations.\n\nRun `caravel serve`, `caravel route:list`, or `caravel doctor` from this directory. HTTPS requires a local development certificate; provision/trust one explicitly using the .NET SDK if needed. No secrets are generated or stored by this starter.\n\nLearn more in the [Clinimatix Caravel documentation](https://github.com/Clinimatix/Caravel#readme), including project status, licensing, and stewardship.\n");
-            if (stack == "api") File.AppendAllText(Path.Combine(staging, "README.md"), "\n## Try the API\n\n- `GET /hello` returns a greeting.\n- `POST /api/greetings` accepts `{\"name\":\"Ada\"}`; missing or invalid names return validation ProblemDetails.\n- `GET /openapi/v1.json` describes the API in Development only.\n- `GET /health/live` checks that this process responds; it does not check dependencies or worker readiness.\n\nThese demonstration endpoints are public and store no data. Add the application's authentication, authorization, request limits and database configuration before using real data. Follow the framework's authentication and backend sample guides. No frontend toolchain or database is installed by this starter.\n");
+            File.WriteAllText(Path.Combine(staging, "README.md"), $$"""
+                # {{name}}
+
+                From this directory, run `caravel serve` and open `/hello` at the address it prints. The app returns `Hello from Clinimatix Caravel`. For HTTPS, trust your .NET development certificate with `dotnet dev-certs https --trust`.
+
+                Use `caravel route:list` to list routes or `caravel doctor` to check the local development tools.
+
+                [Clinimatix Caravel documentation](https://github.com/Clinimatix/Caravel#readme)
+                """ + "\n");
+            if (stack == "api") File.AppendAllText(Path.Combine(staging, "README.md"), "\n## Try the API\n\nWith the app running, send a greeting from a second PowerShell terminal. Use the HTTPS address printed by `caravel serve` if your port differs.\n\n```powershell\nInvoke-RestMethod https://localhost:7043/api/greetings -Method Post -ContentType 'application/json' -Body '{\"name\":\"Ada\"}'\n```\n\n- `GET /hello` returns a greeting.\n- `POST /api/greetings` with `{\"name\":\"Ada\"}` returns `{\"message\":\"Hello, Ada\"}`. Missing or invalid names return validation ProblemDetails.\n- `GET /openapi/v1.json` describes the API in Development only.\n- `GET /health/live` checks that this process responds; it does not check dependencies or worker readiness.\n\nThese demonstration endpoints are public and store no data. Add the application's authentication, authorization, request limits and database configuration before using real data. See the [authenticated backend sample](https://github.com/Clinimatix/Caravel/blob/main/docs/BACKEND-SAMPLE.md) for an example.\n");
             Directory.Move(staging, target);
         }
         finally

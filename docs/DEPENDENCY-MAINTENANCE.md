@@ -1,6 +1,6 @@
 # Dependency maintenance
 
-Review dependencies against the exact Caravel commit and release line you use. Compatible bug and security fixes stay on that line with a new immutable patch version; feature additions and platform changes follow the separate [release policy](RELEASE-POLICY.md). Keep every first-party package on the same version.
+Review dependencies against the exact Caravel commit and release line you use. Compatible bug and security fixes stay on that line with a new immutable patch version; feature additions and platform changes follow the separate [release policy](RELEASE-POLICY.md). Keep every first-party package on the same version. For the current RC3 package and tool versions, see [Upgrading to 26.1.3-rc3](UPGRADING.md).
 
 ## November 2026 security maintenance
 

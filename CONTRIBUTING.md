@@ -20,7 +20,7 @@ Caravel is maintained by Clinimatix, LLC under the [MIT license](LICENSE). Pleas
 
 ## Making a change
 
-For a small fix (a typo, a clear bug, a doc correction), just open a pull request. Link the issue if there is one.
+For a small bug fix or documentation correction, open a pull request. Link the issue if there is one.
 
 For anything bigger, such as a new feature, a public API change, or a new dependency, please open an issue first so we can agree on the approach. The [design and roadmap](docs/ROADMAP.md) page explains the principles Caravel follows.
 
@@ -47,4 +47,4 @@ SQLite tests always run. SQL Server and PostgreSQL tests are skipped unless you 
 
 ## After you open a pull request
 
-A maintainer will review it. In the description, mention which checks you ran locally and any platforms you couldn't test. Maintainers arrange additional verification checkpoints as needed; every release requires passing cross-platform CI on its exact commit. See [versions and releases](docs/RELEASE-POLICY.md) for how changes ship.
+A maintainer will review it. In the description, mention which checks you ran locally and any platforms you couldn't test. Each release must pass cross-platform CI on the commit being released. See [versions and releases](docs/RELEASE-POLICY.md) for how changes ship.

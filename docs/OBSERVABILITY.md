@@ -1,6 +1,6 @@
 # See what your workers are doing
 
-Caravel uses the .NET diagnostics you already know: `ILogger`, `ActivitySource`, `Meter` and ASP.NET Core health checks. The queue package publishes metrics and tracing under the name **`Caravel.Queues`**, and you choose where they go. Caravel doesn't install an exporter or change your logging setup.
+Caravel uses standard .NET diagnostics, including `ILogger`, `ActivitySource`, `Meter` and ASP.NET Core health checks. The queue package publishes metrics and tracing under the name **`Caravel.Queues`**, and you choose where they go. Caravel doesn't install an exporter or change your logging setup.
 
 Use these signals to see whether jobs are being accepted, completed, retried or left needing attention. For the status of an individual job, the [queue itself](QUEUES.md) is the source of truth.
 
