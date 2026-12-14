@@ -9,7 +9,7 @@
     <PackageReference Include="Clinimatix.Caravel.Auth" Version="$(CaravelPackageVersion)" />
     <PackageReference Include="Clinimatix.Caravel.Clarion" Version="$(CaravelPackageVersion)" />
     <PackageReference Include="Clinimatix.Caravel.Queues" Version="$(CaravelPackageVersion)" />
-    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="$(PlatformPackageVersion)" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="$(IdentityPackageVersion)" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="$(PlatformPackageVersion)" />
     <PackageReference Include="Microsoft.AspNetCore.TestHost" Version="$(PlatformPackageVersion)" />
   </ItemGroup>
