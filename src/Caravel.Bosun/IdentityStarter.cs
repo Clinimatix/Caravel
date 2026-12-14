@@ -39,7 +39,7 @@ internal static class IdentityStarter
               </PropertyGroup>
               <ItemGroup>
                 {{string.Join("\n    ", references)}}
-                <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.15" />
+                <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.16" />
                 <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.15" />
                 <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.15" />
                 <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />

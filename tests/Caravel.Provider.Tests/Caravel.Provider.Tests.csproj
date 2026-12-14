@@ -4,6 +4,7 @@
     <ProjectReference Include="../../src/Caravel.Clarion/Caravel.Clarion.csproj" />
     <ProjectReference Include="../../src/Caravel.Queues/Caravel.Queues.csproj" />
     <ProjectReference Include="../../src/Caravel.AspNetCore/Caravel.AspNetCore.csproj" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
     <PackageReference Include="Microsoft.AspNetCore.TestHost" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />

@@ -3,6 +3,7 @@
   <ItemGroup>
     <ProjectReference Include="../../src/Caravel.AspNetCore/Caravel.AspNetCore.csproj" Condition="'$(CaravelPackageVersion)' == ''" />
     <PackageReference Include="Clinimatix.Caravel.AspNetCore" VersionOverride="$(CaravelPackageVersion)" Condition="'$(CaravelPackageVersion)' != ''" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" />
   </ItemGroup>
 </Project>
