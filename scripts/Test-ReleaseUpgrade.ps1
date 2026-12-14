@@ -18,6 +18,9 @@ if (-not $candidateVersion -or $candidateVersion -eq $BaselineVersion) {
 $platformVersion = [string]($packageProperties.Project.ItemGroup.PackageVersion |
     Where-Object Include -eq 'Microsoft.EntityFrameworkCore.Sqlite').Version
 if (-not $platformVersion) { throw 'The platform package version is missing.' }
+$identityVersion = [string]($packageProperties.Project.ItemGroup.PackageVersion |
+    Where-Object Include -eq 'Microsoft.AspNetCore.Identity.EntityFrameworkCore').Version
+if (-not $identityVersion) { throw 'The Identity package version is missing.' }
 $priorCache = $env:NUGET_PACKAGES
 $priorCertificate = $env:DOTNET_GENERATE_ASPNET_CERTIFICATE
 $env:DOTNET_GENERATE_ASPNET_CERTIFICATE = 'false'
@@ -89,7 +92,7 @@ try {
             Where-Object Extension -In @('.cs', '.csproj') | Copy-Item -Destination $appDirectory
         $project = Join-Path $appDirectory 'ReleaseUpgrade.csproj'
         $env:NUGET_PACKAGES = Join-Path $run ($phase.Name + '-cache')
-        $properties = @("-p:CaravelPackageVersion=$($phase.Version)", "-p:PlatformPackageVersion=$platformVersion")
+        $properties = @("-p:CaravelPackageVersion=$($phase.Version)", "-p:PlatformPackageVersion=$platformVersion", "-p:IdentityPackageVersion=$identityVersion")
         Invoke-Checked (@('restore', $project, '--configfile', $phase.Feed) + $properties)
         Invoke-Checked (@('restore', $project, '--locked-mode', '--configfile', $phase.Feed) + $properties)
         Assert-PackageGraph $appDirectory $phase.Version
