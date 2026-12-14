@@ -36,7 +36,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           New-Item -ItemType Directory -Path artifacts/security-qualification -Force | Out-Null
           $sdk = (dotnet --version).Trim()
-          if ($LASTEXITCODE -ne 0 -or $sdk -ne '10.0.404') { throw "Unexpected SDK: $sdk" }
+          if ($LASTEXITCODE -ne 0 -or $sdk -ne '10.0.405') { throw "Unexpected SDK: $sdk" }
           dotnet --info | Set-Content artifacts/security-qualification/dotnet-info.txt
           if ($LASTEXITCODE -ne 0) { throw 'Toolchain inventory failed.' }
           @{commit=$env:GITHUB_SHA;run=$env:GITHUB_RUN_ID;attempt=$env:GITHUB_RUN_ATTEMPT;job=$env:GITHUB_JOB;os=$env:RUNNER_OS;sdk=$sdk} | ConvertTo-Json | Set-Content artifacts/security-qualification/source.json
@@ -107,13 +107,13 @@ jobs:
             $security = @(([xml](Get-Content -LiteralPath $receipt.FullName -Raw)).TestRun.Results.UnitTestResult | Where-Object testName -Like '*SqlClientSecurityTests*')
             if ($security.Count -ne 20 -or @($security | Where-Object outcome -ne 'Passed').Count) { throw 'Expected 20 passing installed SqlClient security cases.' }
             foreach ($case in $security) {
-              if ([string]$case.Output.StdOut -notmatch 'CLR: 10\.0\.15;') { throw 'Installed security evidence must identify loaded .NET runtime 10.0.15.' }
+              if ([string]$case.Output.StdOut -notmatch 'CLR: 10\.0\.16;') { throw 'Installed security evidence must identify loaded .NET runtime 10.0.16.' }
             }
           }
           $sourceSecurity = @(Get-ChildItem artifacts/source-tests -Filter '*.trx' -File -Recurse | ForEach-Object { ([xml](Get-Content -LiteralPath $_.FullName -Raw)).TestRun.Results.UnitTestResult } | Where-Object testName -Like '*SqlClientSecurityTests*')
           if ($sourceSecurity.Count -ne 20 -or @($sourceSecurity | Where-Object outcome -ne 'Passed').Count) { throw 'Expected 20 passing source SqlClient security cases.' }
           foreach ($case in $sourceSecurity) {
-            if ([string]$case.Output.StdOut -notmatch 'CLR: 10\.0\.15;') { throw 'Source security evidence must identify loaded .NET runtime 10.0.15.' }
+            if ([string]$case.Output.StdOut -notmatch 'CLR: 10\.0\.16;') { throw 'Source security evidence must identify loaded .NET runtime 10.0.16.' }
           }
       - name: Upload security regression evidence
         if: always()
@@ -146,7 +146,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           New-Item -ItemType Directory -Path artifacts/security-qualification -Force | Out-Null
           $sdk = (dotnet --version).Trim()
-          if ($LASTEXITCODE -ne 0 -or $sdk -ne '10.0.404') { throw "Unexpected SDK: $sdk" }
+          if ($LASTEXITCODE -ne 0 -or $sdk -ne '10.0.405') { throw "Unexpected SDK: $sdk" }
           dotnet --info | Set-Content artifacts/security-qualification/dotnet-info.txt
           if ($LASTEXITCODE -ne 0) { throw 'Toolchain inventory failed.' }
           @{commit=$env:GITHUB_SHA;run=$env:GITHUB_RUN_ID;attempt=$env:GITHUB_RUN_ATTEMPT;job=$env:GITHUB_JOB;os=$env:RUNNER_OS;sdk=$sdk} | ConvertTo-Json | Set-Content artifacts/security-qualification/source.json
@@ -180,7 +180,7 @@ jobs:
             $security = @(([xml](Get-Content -LiteralPath $receipt.FullName -Raw)).TestRun.Results.UnitTestResult | Where-Object testName -Like '*SqlClientSecurityTests*')
             if ($security.Count -ne 20 -or @($security | Where-Object outcome -ne 'Passed').Count) { throw 'Expected 20 passing installed SqlClient security cases.' }
             foreach ($case in $security) {
-              if ([string]$case.Output.StdOut -notmatch 'CLR: 10\.0\.15;') { throw 'Installed security evidence must identify loaded .NET runtime 10.0.15.' }
+              if ([string]$case.Output.StdOut -notmatch 'CLR: 10\.0\.16;') { throw 'Installed security evidence must identify loaded .NET runtime 10.0.16.' }
             }
           }
       - name: Upload security regression evidence
@@ -232,7 +232,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           New-Item -ItemType Directory -Path artifacts/security-qualification -Force | Out-Null
           $sdk = (dotnet --version).Trim()
-          if ($LASTEXITCODE -ne 0 -or $sdk -ne '10.0.404') { throw "Unexpected SDK: $sdk" }
+          if ($LASTEXITCODE -ne 0 -or $sdk -ne '10.0.405') { throw "Unexpected SDK: $sdk" }
           dotnet --info | Set-Content artifacts/security-qualification/dotnet-info.txt
           if ($LASTEXITCODE -ne 0) { throw 'Toolchain inventory failed.' }
           @{commit=$env:GITHUB_SHA;run=$env:GITHUB_RUN_ID;attempt=$env:GITHUB_RUN_ATTEMPT;job=$env:GITHUB_JOB;os=$env:RUNNER_OS;sdk=$sdk} | ConvertTo-Json | Set-Content artifacts/security-qualification/source.json
@@ -266,13 +266,13 @@ jobs:
             $security = @(([xml](Get-Content -LiteralPath $receipt.FullName -Raw)).TestRun.Results.UnitTestResult | Where-Object testName -Like '*SqlClientSecurityTests*')
             if ($security.Count -ne 20 -or @($security | Where-Object outcome -ne 'Passed').Count) { throw 'Expected 20 passing installed SqlClient security cases.' }
             foreach ($case in $security) {
-              if ([string]$case.Output.StdOut -notmatch 'CLR: 10\.0\.15;') { throw 'Installed security evidence must identify loaded .NET runtime 10.0.15.' }
+              if ([string]$case.Output.StdOut -notmatch 'CLR: 10\.0\.16;') { throw 'Installed security evidence must identify loaded .NET runtime 10.0.16.' }
             }
           }
           $sourceSecurity = @(Get-ChildItem artifacts/source-tests -Filter '*.trx' -File -Recurse | ForEach-Object { ([xml](Get-Content -LiteralPath $_.FullName -Raw)).TestRun.Results.UnitTestResult } | Where-Object testName -Like '*SqlClientSecurityTests*')
           if ($sourceSecurity.Count -ne 20 -or @($sourceSecurity | Where-Object outcome -ne 'Passed').Count) { throw 'Expected 20 passing source SqlClient security cases.' }
           foreach ($case in $sourceSecurity) {
-            if ([string]$case.Output.StdOut -notmatch 'CLR: 10\.0\.15;') { throw 'Source security evidence must identify loaded .NET runtime 10.0.15.' }
+            if ([string]$case.Output.StdOut -notmatch 'CLR: 10\.0\.16;') { throw 'Source security evidence must identify loaded .NET runtime 10.0.16.' }
           }
       - name: Upload security regression evidence
         if: always()
