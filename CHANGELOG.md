@@ -2,7 +2,7 @@
 
 ## Installer catalog
 
-- Use `-Version 26.1.4-rc2` to install the serviced RC2 release. The prerelease channel selects 26.1.3-rc3.
+- Use `-Version 26.1.4-rc2` to install the serviced RC2 release. The prerelease channel selects 26.1.4-rc3.
 
 ## 26.1.4-rc3
 
