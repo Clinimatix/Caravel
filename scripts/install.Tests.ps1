@@ -35,6 +35,9 @@ Assert ($publishedCatalog.prerelease -ceq '26.1.3-rc3') 'Prerelease channel did 
 $rc3 = $publishedCatalog.releases[$publishedCatalog.prerelease]
 Assert ($rc3.sha256 -ceq '5d9b1ebe834e188a5d3672901e1398047cb10d63837b671b08eff8e2e243620d') 'RC3 archive pin changed'
 Assert ($rc3.commit -ceq '2e2a10e57afa6df1edecf56584496cfe2fb88e47') 'RC3 source pin changed'
+$servicedRc2 = $publishedCatalog.releases['26.1.4-rc2']
+Assert ($servicedRc2.sha256 -ceq '69f3460f998ccc6f3852cef169df55ed3fa69870b7f11fdae7f3e766e5af9d17') 'Serviced RC2 archive pin changed'
+Assert ($servicedRc2.commit -ceq '71004bfe568bf71b9ef6b75996aca02dd687482c') 'Serviced RC2 source pin changed'
 $currentRelease = $publishedCatalog.releases['26.1.3-rc2']
 Assert ($currentRelease.sha256 -ceq 'fc2ac4c0d0fa2fca42d54a7b4dafbac5d124449a87880bb39b033d0a97bd77d5') 'Current release archive pin changed'
 Assert ($currentRelease.commit -ceq '415ff3affa2851ba893d34e67e955601f440e961') 'Current release source pin changed'

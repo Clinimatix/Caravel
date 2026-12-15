@@ -9,7 +9,7 @@ deployed-runtime updates; see [security maintenance](DEPENDENCY-MAINTENANCE.md).
 
 ## Choose and inspect
 
-Require an existing stable .NET 10 SDK selected in the current directory and PowerShell 7.
+Use PowerShell 7 and a patched .NET 10 SDK. Run `dotnet --version` in the installer directory to check the selected SDK. For the 10.0.4xx band, use 10.0.405 or a later servicing patch.
 Follow the [serviced runtime policy](DEPENDENCY-MAINTENANCE.md) for security updates. Run as
 your ordinary user. The installer never elevates, changes execution policy, installs an SDK,
 changes PATH or changes persistent NuGet configuration. If your policy blocks scripts,
@@ -63,7 +63,7 @@ file according to your normal review workflow.
 The default `-Channel stable` selects the catalog's reviewed stable release. No stable
 release is cataloged yet, so it stops with guidance instead of silently installing an RC.
 `-Channel prerelease` currently selects `26.1.3-rc3`. `-Version` overrides the channel and
-must match an exact catalog entry. The earlier `26.1.1-rc2` entry remains available for explicit pins and rollback. Unsupported versions fail before download.
+must match an exact catalog entry. Use `-Version 26.1.4-rc2` for the serviced RC2 line. Earlier catalog entries remain available for rollback. Unsupported versions fail before download.
 
 The default destination is `$HOME/.caravel/tools/<version>`; `-InstallRoot <directory>`
 selects another writable root. Invoke the printed full path, for example:
