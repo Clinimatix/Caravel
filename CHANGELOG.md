@@ -1,5 +1,9 @@
 # Changelog
 
+## Installer catalog
+
+- Use `-Version 26.1.4-rc2` to install the serviced RC2 release. The prerelease channel selects 26.1.3-rc3.
+
 ## 26.1.4-rc3
 
 - Update the Bosun Identity starter and Identity sample to use Identity EF 10.0.16. Service the OpenID Connect sample and bearer test dependencies with Microsoft.Bcl.Cryptography 10.0.16.
