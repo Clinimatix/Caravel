@@ -1,5 +1,10 @@
 # Changelog
 
+## 26.1.4-rc3
+
+- Update the Bosun Identity starter and Identity sample to use Identity EF 10.0.16. Service the OpenID Connect sample and bearer test dependencies with Microsoft.Bcl.Cryptography 10.0.16.
+- Build with .NET SDK 10.0.405 and update the Azure Storage adapter to Azure.Storage.Blobs 12.30.2 and Azure.Core 1.65.0.
+
 ## Security maintenance
 
 - Password-reset links use the stored account email address rather than a request-supplied recipient. Missing stored addresses do not send reset or confirmation mail.
