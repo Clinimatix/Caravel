@@ -1,5 +1,10 @@
 # Changelog
 
+## 26.1.4-rc2
+
+- Update the Bosun Identity starter and Identity sample to use Identity EF 10.0.16. Service the OpenID Connect sample and bearer test dependencies with Microsoft.Bcl.Cryptography 10.0.16.
+- Build with .NET SDK 10.0.405 and update the Azure Storage adapter to Azure.Storage.Blobs 12.30.2 and Azure.Core 1.65.0.
+
 ## 26.1.3-rc2
 
 Compatible RC2 security maintenance; no API or database schema change. Update first-party packages together.
