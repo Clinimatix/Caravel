@@ -71,6 +71,7 @@ public sealed class DevCommandTests(DevProcessFixture fixture) : IClassFixture<D
                 {
                     WindowsProcessTree.Capture(root, descendants, cancel.Token);
                     Assert.Contains(descendants, process => process.Id == pids[1]);
+                    Assert.True(WindowsProcessTree.HasListener([pids[1]], ipv6: false));
                 }
                 finally { foreach (var process in descendants) process.Dispose(); }
             }
@@ -81,8 +82,11 @@ public sealed class DevCommandTests(DevProcessFixture fixture) : IClassFixture<D
             await File.WriteAllTextAsync(worker.ReleasePath, "exit");
             Assert.Equal(expected, await run.WaitAsync(TimeSpan.FromSeconds(15)));
             using var after = new System.Net.Sockets.TcpClient();
-            var error = await Assert.ThrowsAsync<System.Net.Sockets.SocketException>(() =>
-                after.ConnectAsync(System.Net.IPAddress.Loopback, port, cancel.Token).AsTask());
+            var error = await Assert.ThrowsAsync<System.Net.Sockets.SocketException>(async () =>
+            {
+                await after.ConnectAsync(System.Net.IPAddress.Loopback, port, cancel.Token);
+                Assert.Fail($"Listener {port} accepted {after.Client.LocalEndPoint} after shutdown. Watcher {pids[0]} running={IsRunning(pids[0])}, child {pids[1]} running={IsRunning(pids[1])}, owned IPv4 listener={OperatingSystem.IsWindows() && WindowsProcessTree.HasListener([pids[1]], ipv6: false)}.");
+            });
             Assert.Equal(System.Net.Sockets.SocketError.ConnectionRefused, error.SocketErrorCode);
             await joined;
             await AssertStoppedAsync(pids);
