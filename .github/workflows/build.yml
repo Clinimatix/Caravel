@@ -63,10 +63,22 @@ jobs:
         timeout-minutes: 10
         shell: pwsh
         run: ./scripts/Test-PackageSmoke.ps1 -Browser
-      - name: Verify upgrade from published RC2
-        timeout-minutes: 10
+      - name: Verify upgrades from the published 26.1.4 previews
+        timeout-minutes: 15
         shell: pwsh
-        run: ./scripts/Test-ReleaseUpgrade.ps1 -BaselineVersion 26.1.3-rc2
+        run: |
+          $pack = @(Get-Item -Path 'artifacts/smoke */packages')
+          if ($pack.Count -ne 1) { throw 'Expected one smoke-test package directory.' }
+          foreach ($baseline in '26.1.4-rc2', '26.1.4-rc3') {
+            ./scripts/Test-ReleaseUpgrade.ps1 -BaselineVersion $baseline -CandidatePackageDirectory $pack[0].FullName
+          }
+      - name: Retain SQLite upgrade results
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: caravel-sqlite-upgrades-${{ github.sha }}-${{ matrix.os }}
+          path: artifacts/release upgrade */upgrade-results.json
+          if-no-files-found: error
+          retention-days: 30
       - name: Retain tested candidate packages
         if: matrix.os == 'windows-latest'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
