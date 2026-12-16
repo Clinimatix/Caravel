@@ -63,7 +63,18 @@ public sealed class DevCommandTests(DevProcessFixture fixture) : IClassFixture<D
             var port = int.Parse(await File.ReadAllTextAsync(web.ReadyPath + ".child.port"));
             using var before = new System.Net.Sockets.TcpClient();
             await before.ConnectAsync(System.Net.IPAddress.Loopback, port, cancel.Token);
-            if (OperatingSystem.IsMacOS() || OperatingSystem.IsLinux())
+            if (OperatingSystem.IsWindows())
+            {
+                using var root = Process.GetProcessById(pids[0]);
+                var descendants = new List<Process>();
+                try
+                {
+                    WindowsProcessTree.Capture(root, descendants, cancel.Token);
+                    Assert.Contains(descendants, process => process.Id == pids[1]);
+                }
+                finally { foreach (var process in descendants) process.Dispose(); }
+            }
+            else if (OperatingSystem.IsMacOS() || OperatingSystem.IsLinux())
                 Assert.Contains(pids[1], DevCommands.Descendants(pids[0], cancel.Token));
             var joined = DevCommands.WaitForDescendantsAsync([pids[1]], cancel.Token);
             Assert.False(joined.IsCompleted);

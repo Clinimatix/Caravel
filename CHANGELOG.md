@@ -3,7 +3,7 @@
 ## 26.1.5-rc3
 
 - Update Windows authentication to Negotiate 10.0.16 and mail delivery to MailKit 4.18.2. Applications with direct dependency pins should align them before restoring their locks.
-- Bosun waits for watcher descendants during development shutdown on Linux and macOS.
+- Bosun waits for watcher descendants during development shutdown on Windows, Linux and macOS.
 
 ## Installer catalog
 
