@@ -308,14 +308,14 @@
       "caravel.app": {
         "type": "Project",
         "dependencies": {
-          "Clinimatix.Caravel.AspNetCore": "[26.1.4-rc3, )",
+          "Clinimatix.Caravel.AspNetCore": "[26.1.5-rc3, )",
           "Microsoft.AspNetCore.OpenApi": "[10.0.15, )"
         }
       },
       "Clinimatix.Caravel.AspNetCore": {
         "type": "Project",
         "dependencies": {
-          "Clinimatix.Caravel.Core": "[26.1.4-rc3, )"
+          "Clinimatix.Caravel.Core": "[26.1.5-rc3, )"
         }
       },
       "Clinimatix.Caravel.Core": {

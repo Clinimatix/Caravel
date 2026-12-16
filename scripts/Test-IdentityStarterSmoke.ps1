@@ -1,6 +1,7 @@
 param(
     [ValidateSet('sqlite', 'sqlserver', 'postgres')][string]$Provider = 'sqlite',
     [switch]$Browser,
+    [switch]$VerifyBosunShutdown,
     [string]$CandidatePackageDirectory
 )
 
@@ -95,6 +96,29 @@ try {
     $manifestArguments = @{ ToolPath = $cli; BosunPackagePath = (Join-Path $packages "Clinimatix.Caravel.Bosun.$version.nupkg") }
     if ($env:GITHUB_SHA) { $manifestArguments.ExpectedRepositoryCommit = $env:GITHUB_SHA }
     & (Join-Path $PSScriptRoot 'Test-InstalledManifest.ps1') @manifestArguments
+    if ($VerifyBosunShutdown) {
+        if (-not $CandidatePackageDirectory) { throw 'The shutdown check requires downloaded candidate packages.' }
+        $installed = @(Get-ChildItem -LiteralPath $tool -Recurse -Force -File -Filter 'Caravel.Bosun.dll')
+        if ($installed.Count -ne 1) { throw 'Expected one installed Bosun assembly.' }
+        $fixture = Join-Path $root 'tests/fixtures/InstalledBosunShutdown/InstalledBosunShutdown.csproj'
+        $assemblyPath = "-p:BosunInstallDirectory=$($installed[0].DirectoryName)"
+        $results = Join-Path $run 'shutdown-results'
+        $lockPath = "-p:NuGetLockFilePath=$(Join-Path $run 'shutdown-packages.lock.json')"
+        Invoke-Checked dotnet @('restore', $fixture, '--configfile', $feed, $assemblyPath, $lockPath)
+        Invoke-Checked dotnet @('restore', $fixture, '--locked-mode', '--configfile', $feed, $assemblyPath, $lockPath)
+        Invoke-Checked dotnet @('test', $fixture, '-c', 'Release', '--no-restore', $assemblyPath,
+            '--filter', 'FullyQualifiedName~DevCommandTests.WorkerExitStopsWatcherTreeAndReturnsFailure',
+            '--logger', 'trx;LogFileName=shutdown.trx', '--results-directory', $results)
+        $tested = Join-Path (Split-Path $fixture) 'bin/Release/net10.0/Caravel.Bosun.dll'
+        if ((Get-FileHash $tested).Hash -ne (Get-FileHash $installed[0].FullName).Hash) {
+            throw 'The tested Bosun assembly differs from the installed package.'
+        }
+        [xml]$receipt = Get-Content -LiteralPath (Join-Path $results 'shutdown.trx') -Raw
+        $cases = @($receipt.TestRun.Results.UnitTestResult)
+        if ($cases.Count -ne 2 -or @($cases | Where-Object outcome -ne 'Passed').Count) {
+            throw 'Expected both worker-exit shutdown cases to pass.'
+        }
+    }
     Set-Location -LiteralPath $run
     Invoke-Checked $cli @('new', 'Workbench', '--stack', 'identity')
     [xml]$generatedProject = Get-Content -LiteralPath (Join-Path $app 'Workbench.csproj') -Raw
