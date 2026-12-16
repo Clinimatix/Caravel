@@ -17,7 +17,7 @@ $env:DOTNET_GENERATE_ASPNET_CERTIFICATE = 'false'
 
 function Invoke-Checked([string[]]$Arguments) {
     & dotnet @Arguments
-    if ($LASTEXITCODE -ne 0) { throw "dotnet failed with exit code $LASTEXITCODE." }
+    if ($LASTEXITCODE -ne 0) { throw "dotnet $($Arguments -join ' ') failed with exit code $LASTEXITCODE." }
 }
 
 function Invoke-SampleJson([string]$Command) {

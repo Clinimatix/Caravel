@@ -60,8 +60,20 @@ public sealed class DevCommandTests(DevProcessFixture fixture) : IClassFixture<D
         try
         {
             var pids = (await web.WaitReadyAsync()).Concat(await worker.WaitReadyAsync()).ToArray();
+            var port = int.Parse(await File.ReadAllTextAsync(web.ReadyPath + ".child.port"));
+            using var before = new System.Net.Sockets.TcpClient();
+            await before.ConnectAsync(System.Net.IPAddress.Loopback, port, cancel.Token);
+            if (OperatingSystem.IsMacOS() || OperatingSystem.IsLinux())
+                Assert.Contains(pids[1], DevCommands.Descendants(pids[0], cancel.Token));
+            var joined = DevCommands.WaitForDescendantsAsync([pids[1]], cancel.Token);
+            Assert.False(joined.IsCompleted);
             await File.WriteAllTextAsync(worker.ReleasePath, "exit");
             Assert.Equal(expected, await run.WaitAsync(TimeSpan.FromSeconds(15)));
+            using var after = new System.Net.Sockets.TcpClient();
+            var error = await Assert.ThrowsAsync<System.Net.Sockets.SocketException>(() =>
+                after.ConnectAsync(System.Net.IPAddress.Loopback, port, cancel.Token).AsTask());
+            Assert.Equal(System.Net.Sockets.SocketError.ConnectionRefused, error.SocketErrorCode);
+            await joined;
             await AssertStoppedAsync(pids);
         }
         finally { cancel.Cancel(); await run.WaitAsync(TimeSpan.FromSeconds(15)); }
@@ -134,6 +146,12 @@ public sealed class DevProcessFixture : IAsyncLifetime
                 using var child = Process.Start(info)!;
                 pids.Add(child.Id);
                 while (!File.Exists(ready + ".child")) await Task.Delay(10);
+            }
+            using var listener = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+            if (ready.EndsWith(".child"))
+            {
+                listener.Start();
+                await File.WriteAllTextAsync(ready + ".port", ((System.Net.IPEndPoint)listener.LocalEndpoint).Port.ToString());
             }
             await File.WriteAllTextAsync(ready + ".tmp", string.Join(',', pids));
             File.Move(ready + ".tmp", ready);
