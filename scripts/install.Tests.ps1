@@ -38,6 +38,9 @@ Assert ($servicedRc3.commit -ceq '6ed425cb5cd80611f290c5028ccc6e3e4204e555') 'Se
 $rc3 = $publishedCatalog.releases['26.1.3-rc3']
 Assert ($rc3.sha256 -ceq '5d9b1ebe834e188a5d3672901e1398047cb10d63837b671b08eff8e2e243620d') 'RC3 archive pin changed'
 Assert ($rc3.commit -ceq '2e2a10e57afa6df1edecf56584496cfe2fb88e47') 'RC3 source pin changed'
+$currentrc2 = $publishedCatalog.releases['26.1.5-rc2']
+Assert ($currentrc2.sha256 -ceq 'b51063881a8797c99d58536acc00ef9af3a7c263ae9b72c512a4b21a5438d82d') '26.1.5-rc2 archive pin changed'
+Assert ($currentrc2.commit -ceq 'b5fd9308fcea22ab9831cf7d440b8f7e1b48a6fa') '26.1.5-rc2 source pin changed'
 $servicedRc2 = $publishedCatalog.releases['26.1.4-rc2']
 Assert ($servicedRc2.sha256 -ceq '69f3460f998ccc6f3852cef169df55ed3fa69870b7f11fdae7f3e766e5af9d17') 'Serviced RC2 archive pin changed'
 Assert ($servicedRc2.commit -ceq '71004bfe568bf71b9ef6b75996aca02dd687482c') 'Serviced RC2 source pin changed'

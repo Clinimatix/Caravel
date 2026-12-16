@@ -63,7 +63,7 @@ file according to your normal review workflow.
 The default `-Channel stable` selects the catalog's reviewed stable release. No stable
 release is cataloged yet, so it stops with guidance instead of silently installing an RC.
 `-Channel prerelease` currently selects `26.1.4-rc3`. `-Version` overrides the channel and
-must match an exact catalog entry. Use `-Version 26.1.4-rc2` for the serviced RC2 line. Earlier catalog entries remain available for rollback. Unsupported versions fail before download.
+must match an exact catalog entry. Use `-Version 26.1.5-rc2` for the serviced RC2 line. Earlier catalog entries remain available for rollback. Unsupported versions fail before download.
 
 The default destination is `$HOME/.caravel/tools/<version>`; `-InstallRoot <directory>`
 selects another writable root. Invoke the printed full path, for example:

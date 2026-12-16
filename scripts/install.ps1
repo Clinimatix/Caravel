@@ -20,6 +20,10 @@ function Get-CaravelInstallerCatalog {
                 sha256 = '5d9b1ebe834e188a5d3672901e1398047cb10d63837b671b08eff8e2e243620d'
                 commit = '2e2a10e57afa6df1edecf56584496cfe2fb88e47'
             }
+            '26.1.5-rc2' = @{
+                sha256 = 'b51063881a8797c99d58536acc00ef9af3a7c263ae9b72c512a4b21a5438d82d'
+                commit = 'b5fd9308fcea22ab9831cf7d440b8f7e1b48a6fa'
+            }
             '26.1.4-rc2' = @{
                 sha256 = '69f3460f998ccc6f3852cef169df55ed3fa69870b7f11fdae7f3e766e5af9d17'
                 commit = '71004bfe568bf71b9ef6b75996aca02dd687482c'
