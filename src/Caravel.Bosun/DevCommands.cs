@@ -79,17 +79,21 @@ internal static class DevCommands
 
     // A tree kill requests termination, but waiting on dotnet watch only joins the root.
     // Capture descendants before reparenting. Never send signals to snapshot PIDs.
-    internal static HashSet<int> MacDescendants(int root)
+    internal static HashSet<int> MacDescendants(int root, CancellationToken token)
     {
         var pending = new Queue<int>();
         pending.Enqueue(root);
         var descendants = new HashSet<int>();
         while (pending.TryDequeue(out var parent))
         {
+            token.ThrowIfCancellationRequested();
             var children = new int[32];
             int count;
             while ((count = ListChildren(parent, children, children.Length * sizeof(int))) >= children.Length)
+            {
+                token.ThrowIfCancellationRequested();
                 children = new int[checked(children.Length * 2)];
+            }
             if (count < 0) throw new Win32Exception();
             for (int i = 0; i < count; i++)
                 if (children[i] > 0 && descendants.Add(children[i])) pending.Enqueue(children[i]);
@@ -106,15 +110,26 @@ internal static class DevCommands
         catch (ArgumentException) { return false; }
     }
 
+    internal static async Task WaitForDescendantsAsync(HashSet<int> descendants, CancellationToken token)
+    {
+        while (descendants.Any(Running)) await Task.Delay(10, token);
+    }
+
     private static async Task<bool> StopAsync(Process process, CancellationToken token)
     {
         try
         {
             HashSet<int> descendants = [];
+            var discovered = true;
             try
             {
                 if (OperatingSystem.IsMacOS() && !process.HasExited)
-                    descendants = MacDescendants(process.Id);
+                    descendants = MacDescendants(process.Id, token);
+            }
+            catch (Exception error) when (error is Win32Exception or DllNotFoundException or EntryPointNotFoundException or OperationCanceledException)
+            {
+                Console.Error.WriteLine($"caravel dev: could not enumerate descendants of {process.Id}: {error.Message}");
+                discovered = false;
             }
             finally
             {
@@ -122,10 +137,10 @@ internal static class DevCommands
                 catch (InvalidOperationException) when (process.HasExited) { }
             }
             await process.WaitForExitAsync(token);
-            while (descendants.Any(Running)) await Task.Delay(10, token);
-            return true;
+            await WaitForDescendantsAsync(descendants, token);
+            return discovered;
         }
-        catch (Exception exception) when (exception is Win32Exception or InvalidOperationException or DllNotFoundException or EntryPointNotFoundException or AggregateException or OperationCanceledException)
+        catch (Exception exception) when (exception is Win32Exception or InvalidOperationException or AggregateException or OperationCanceledException)
         {
             Console.Error.WriteLine($"caravel dev: could not confirm shutdown of process {process.Id} within the shutdown window: {exception.Message}");
             return false;

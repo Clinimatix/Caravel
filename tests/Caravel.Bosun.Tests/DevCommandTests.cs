@@ -63,13 +63,16 @@ public sealed class DevCommandTests(DevProcessFixture fixture) : IClassFixture<D
             var port = int.Parse(await File.ReadAllTextAsync(web.ReadyPath + ".child.port"));
             using var before = new System.Net.Sockets.TcpClient();
             await before.ConnectAsync(System.Net.IPAddress.Loopback, port, cancel.Token);
-            if (OperatingSystem.IsMacOS()) Assert.Contains(pids[1], DevCommands.MacDescendants(pids[0]));
+            if (OperatingSystem.IsMacOS()) Assert.Contains(pids[1], DevCommands.MacDescendants(pids[0], cancel.Token));
+            var joined = DevCommands.WaitForDescendantsAsync([pids[1]], cancel.Token);
+            Assert.False(joined.IsCompleted);
             await File.WriteAllTextAsync(worker.ReleasePath, "exit");
             Assert.Equal(expected, await run.WaitAsync(TimeSpan.FromSeconds(15)));
             using var after = new System.Net.Sockets.TcpClient();
             var error = await Assert.ThrowsAsync<System.Net.Sockets.SocketException>(() =>
                 after.ConnectAsync(System.Net.IPAddress.Loopback, port, cancel.Token).AsTask());
             Assert.Equal(System.Net.Sockets.SocketError.ConnectionRefused, error.SocketErrorCode);
+            await joined;
             await AssertStoppedAsync(pids);
         }
         finally { cancel.Cancel(); await run.WaitAsync(TimeSpan.FromSeconds(15)); }
