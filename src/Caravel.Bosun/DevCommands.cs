@@ -162,6 +162,8 @@ internal static class DevCommands
             }
             await process.WaitForExitAsync(token);
             await Task.WhenAll(windowsDescendants.Select(child => child.WaitForExitAsync(token)));
+            if (OperatingSystem.IsWindows())
+                await WindowsProcessTree.WaitForListenersAsync([process.Id, .. windowsDescendants.Select(child => child.Id)], token);
             await WaitForDescendantsAsync(descendants, token);
             return discovered;
         }

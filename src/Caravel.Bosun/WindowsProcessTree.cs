@@ -57,6 +57,42 @@ internal static class WindowsProcessTree
         }
     }
 
+    // Winsock may still expose an owned listener while a terminated process is being
+    // cleaned up. Keep the process handles open until the TCP owner tables clear.
+    internal static async Task WaitForListenersAsync(HashSet<int> owners, CancellationToken token)
+    {
+        while (HasListener(owners, ipv6: false) || HasListener(owners, ipv6: true))
+            await Task.Delay(10, token);
+    }
+
+    internal static bool HasListener(HashSet<int> owners, bool ipv6)
+    {
+        const uint insufficientBuffer = 122;
+        const int ownerPidListeners = 3;
+        var family = ipv6 ? 23 : 2; // AF_INET6 or AF_INET
+        uint size = 0;
+        var status = GetExtendedTcpTable(null, ref size, false, family, ownerPidListeners, 0);
+        while (status == insufficientBuffer)
+        {
+            var table = new byte[size];
+            status = GetExtendedTcpTable(table, ref size, false, family, ownerPidListeners, 0);
+            if (status == insufficientBuffer) continue;
+            if (status != 0) throw new Win32Exception((int)status);
+            var count = BitConverter.ToUInt32(table);
+            // MIB_TCPROW_OWNER_PID and MIB_TCP6ROW_OWNER_PID end with the owner PID.
+            var stride = ipv6 ? 56 : 24;
+            for (var row = 0; row < count; row++)
+                if (owners.Contains(BitConverter.ToInt32(table, checked((row + 1) * stride))))
+                    return true;
+        }
+        if (status != 0) throw new Win32Exception((int)status);
+        return false;
+    }
+
+    [DllImport("iphlpapi.dll", ExactSpelling = true)]
+    private static extern uint GetExtendedTcpTable([Out] byte[]? table, ref uint size, bool order,
+        int family, int tableClass, uint reserved);
+
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
     private struct ProcessEntry
     {
