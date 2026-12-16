@@ -77,16 +77,55 @@ internal static class DevCommands
         return exitCode;
     }
 
+    // A tree kill requests termination, but waiting on dotnet watch only joins the root.
+    // Capture descendants before reparenting. Never send signals to snapshot PIDs.
+    internal static HashSet<int> MacDescendants(int root)
+    {
+        var pending = new Queue<int>();
+        pending.Enqueue(root);
+        var descendants = new HashSet<int>();
+        while (pending.TryDequeue(out var parent))
+        {
+            var children = new int[32];
+            int count;
+            while ((count = ListChildren(parent, children, children.Length * sizeof(int))) >= children.Length)
+                children = new int[checked(children.Length * 2)];
+            if (count < 0) throw new Win32Exception();
+            for (int i = 0; i < count; i++)
+                if (children[i] > 0 && descendants.Add(children[i])) pending.Enqueue(children[i]);
+        }
+        return descendants;
+    }
+
+    [System.Runtime.InteropServices.DllImport("/usr/lib/libproc.dylib", EntryPoint = "proc_listchildpids", SetLastError = true)]
+    private static extern int ListChildren(int parent, [System.Runtime.InteropServices.Out] int[] children, int size);
+
+    private static bool Running(int pid)
+    {
+        try { using var process = Process.GetProcessById(pid); return !process.HasExited; }
+        catch (ArgumentException) { return false; }
+    }
+
     private static async Task<bool> StopAsync(Process process, CancellationToken token)
     {
         try
         {
-            if (!process.HasExited) process.Kill(entireProcessTree: true);
+            HashSet<int> descendants = [];
+            try
+            {
+                if (OperatingSystem.IsMacOS() && !process.HasExited)
+                    descendants = MacDescendants(process.Id);
+            }
+            finally
+            {
+                try { if (!process.HasExited) process.Kill(entireProcessTree: true); }
+                catch (InvalidOperationException) when (process.HasExited) { }
+            }
             await process.WaitForExitAsync(token);
+            while (descendants.Any(Running)) await Task.Delay(10, token);
             return true;
         }
-        catch (InvalidOperationException) when (process.HasExited) { return true; }
-        catch (Exception exception) when (exception is Win32Exception or InvalidOperationException or AggregateException or OperationCanceledException)
+        catch (Exception exception) when (exception is Win32Exception or InvalidOperationException or DllNotFoundException or EntryPointNotFoundException or AggregateException or OperationCanceledException)
         {
             Console.Error.WriteLine($"caravel dev: could not confirm shutdown of process {process.Id} within the shutdown window: {exception.Message}");
             return false;
