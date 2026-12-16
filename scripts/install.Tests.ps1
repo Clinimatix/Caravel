@@ -31,8 +31,11 @@ function MustFail([scriptblock]$Action, [string]$Message) {
 $publishedCatalog = Get-CaravelInstallerCatalog
 Assert ($null -eq $publishedCatalog.stable) 'Stable channel must remain unavailable until a stable release is reviewed'
 Assert ($publishedCatalog.releases.ContainsKey($publishedCatalog.prerelease)) 'Prerelease channel is not cataloged'
-Assert ($publishedCatalog.prerelease -ceq '26.1.4-rc3') 'Prerelease channel did not advance to the reviewed release candidate'
-$servicedRc3 = $publishedCatalog.releases[$publishedCatalog.prerelease]
+Assert ($publishedCatalog.prerelease -ceq '26.1.5-rc3') 'Prerelease channel did not advance to the reviewed release candidate'
+$currentrc3 = $publishedCatalog.releases['26.1.5-rc3']
+Assert ($currentrc3.sha256 -ceq '88f0e6bed919ed40c20d28aa1939dce3bb18693c1542eec78a354f66057cb967') '26.1.5-rc3 archive pin changed'
+Assert ($currentrc3.commit -ceq '943541ccb6b2b95c158bdb0074c3bfc634722f5e') '26.1.5-rc3 source pin changed'
+$servicedRc3 = $publishedCatalog.releases['26.1.4-rc3']
 Assert ($servicedRc3.sha256 -ceq '4e352ef3da6a24f8aa9f1bb3ad571751043cb55c54a20e14a29492ece604f9bc') 'Serviced RC3 archive pin changed'
 Assert ($servicedRc3.commit -ceq '6ed425cb5cd80611f290c5028ccc6e3e4204e555') 'Serviced RC3 source pin changed'
 $rc3 = $publishedCatalog.releases['26.1.3-rc3']

@@ -10,8 +10,12 @@ param(
 function Get-CaravelInstallerCatalog {
     @{
         stable = $null
-        prerelease = '26.1.4-rc3'
+        prerelease = '26.1.5-rc3'
         releases = @{
+            '26.1.5-rc3' = @{
+                sha256 = '88f0e6bed919ed40c20d28aa1939dce3bb18693c1542eec78a354f66057cb967'
+                commit = '943541ccb6b2b95c158bdb0074c3bfc634722f5e'
+            }
             '26.1.4-rc3' = @{
                 sha256 = '4e352ef3da6a24f8aa9f1bb3ad571751043cb55c54a20e14a29492ece604f9bc'
                 commit = '6ed425cb5cd80611f290c5028ccc6e3e4204e555'
