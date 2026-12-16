@@ -521,7 +521,7 @@
       "Clinimatix.Caravel.AspNetCore": {
         "type": "Project",
         "dependencies": {
-          "Clinimatix.Caravel.Core": "[26.1.5-rc3, )"
+          "Clinimatix.Caravel.Core": "[26.1.5, )"
         }
       },
       "Clinimatix.Caravel.Clarion": {

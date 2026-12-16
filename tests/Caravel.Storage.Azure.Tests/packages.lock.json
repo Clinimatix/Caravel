@@ -165,7 +165,7 @@
         "dependencies": {
           "Azure.Core": "[1.65.0, )",
           "Azure.Storage.Blobs": "[12.30.2, )",
-          "Clinimatix.Caravel.Storage": "[26.1.5-rc3, )"
+          "Clinimatix.Caravel.Storage": "[26.1.5, )"
         }
       },
       "Azure.Core": {

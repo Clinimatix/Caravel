@@ -58,10 +58,10 @@ The packages are available on NuGet.
 
 Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). The starter uses HTTPS. If you haven't set up a local development certificate, run `dotnet dev-certs https --trust`.
 
-From the directory where you want to create `MyApp`, install Bosun (the `caravel` CLI), create a Razor app and start it. Pin the tool and packages to the same release, using `26.1.5-rc3` once it appears on the package feed.
+From the directory where you want to create `MyApp`, install Bosun (the `caravel` CLI), create a Razor app and start it. Pin the tool and packages to the same release, using a feed that contains `26.1.5`.
 
 ```powershell
-dotnet tool install --global Clinimatix.Caravel.Bosun --version 26.1.5-rc3
+dotnet tool install --global Clinimatix.Caravel.Bosun --version 26.1.5
 caravel new MyApp
 caravel serve --project MyApp
 ```
@@ -77,7 +77,7 @@ dotnet run --project src/Caravel.Bosun -- serve --project MyApp
 
 Use `caravel new MyApi --stack api` for an API with request validation, OpenAPI and a health endpoint. Use `caravel new MyWorkspace --stack identity` for a web app with password sign-in and workspace access checks. Its generated README explains how to create the database and a test account. For file watching, run `caravel dev --project MyApp`.
 
-To add Caravel to an existing application, install only the [packages you need](https://www.nuget.org/profiles/Clinimatix) with an exact version, for example `dotnet add package Clinimatix.Caravel.AspNetCore --version 26.1.5-rc3`. Keep all first-party packages on the same version and review regenerated lock files. [Upgrading to RC3](https://github.com/Clinimatix/Caravel/blob/main/docs/UPGRADING.md) covers package pins, lock files and earlier schema changes. [GitHub release ZIPs](https://github.com/Clinimatix/Caravel/releases) remain available for [local-feed installation](https://github.com/Clinimatix/Caravel/blob/main/docs/RELEASE-POLICY.md#using-a-release-zip).
+To add Caravel to an existing application, install only the [packages you need](https://www.nuget.org/profiles/Clinimatix) with an exact version, for example `dotnet add package Clinimatix.Caravel.AspNetCore --version 26.1.5`. Keep all first-party packages on the same version and review regenerated lock files. [Upgrading to RC3](https://github.com/Clinimatix/Caravel/blob/main/docs/UPGRADING.md) covers package pins, lock files and earlier schema changes. [GitHub release ZIPs](https://github.com/Clinimatix/Caravel/releases) remain available for [local-feed installation](https://github.com/Clinimatix/Caravel/blob/main/docs/RELEASE-POLICY.md#using-a-release-zip).
 
 ## Learn more
 
@@ -92,7 +92,7 @@ To add Caravel to an existing application, install only the [packages you need](
 
 ## Project status
 
-This source targets **`26.1.5-rc3`** for prerelease evaluation. The RC3 line includes [Fathom](https://github.com/Clinimatix/Caravel/blob/main/docs/FATHOM-TOOLS.md) commands for inspecting projects and a registry for tools an application can expose. The [changelog](https://github.com/Clinimatix/Caravel/blob/main/CHANGELOG.md) lists changes by release, including the account-recovery fix in `26.1.3-rc2`.
+This source targets **`26.1.5`**. The RC3 line includes [Fathom](https://github.com/Clinimatix/Caravel/blob/main/docs/FATHOM-TOOLS.md) commands for inspecting projects and a registry for tools an application can expose. The [changelog](https://github.com/Clinimatix/Caravel/blob/main/CHANGELOG.md) lists changes by release, including the account-recovery fix in `26.1.3-rc2`.
 
 - **Databases:** SQL Server, PostgreSQL, and SQLite are supported and tested. MariaDB is planned once a provider compatible with EF Core 10 is available. See [database providers](https://github.com/Clinimatix/Caravel/blob/main/docs/DATABASE-PROVIDERS.md).
 - **Integration limits:** the Identity starter provides password sign-in/sign-out and work-item forms; complete account/MFA screens and external identity need application integration. Azure credentials, provisioning, scanning and cloud retention require separate setup and qualification.
