@@ -77,15 +77,90 @@ internal static class DevCommands
         return exitCode;
     }
 
+    // A tree kill requests termination, but waiting on dotnet watch only joins the root.
+    // Capture descendants before reparenting. Never send signals to snapshot PIDs.
+    internal static HashSet<int> Descendants(int root, CancellationToken token)
+    {
+        var pending = new Queue<int>();
+        pending.Enqueue(root);
+        var descendants = new HashSet<int>();
+        while (pending.TryDequeue(out var parent))
+        {
+            token.ThrowIfCancellationRequested();
+            if (OperatingSystem.IsLinux())
+            {
+                // A child may have been started by any thread in the watcher.
+                foreach (var tid in ThreadDirectories(parent))
+                {
+                    token.ThrowIfCancellationRequested();
+                    string ids;
+                    try { ids = File.ReadAllText(Path.Combine(tid, "children")); }
+                    catch (FileNotFoundException) when (!Directory.Exists(tid)) { continue; }
+                    catch (DirectoryNotFoundException) { continue; }
+                    foreach (var id in ids.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+                        if (int.TryParse(id, out var pid) && pid > 0 && descendants.Add(pid)) pending.Enqueue(pid);
+                }
+                continue;
+            }
+            var children = new int[32];
+            int count;
+            while ((count = ListChildren(parent, children, children.Length * sizeof(int))) >= children.Length)
+            {
+                token.ThrowIfCancellationRequested();
+                children = new int[checked(children.Length * 2)];
+            }
+            if (count < 0) throw new Win32Exception();
+            for (int i = 0; i < count; i++)
+                if (children[i] > 0 && descendants.Add(children[i])) pending.Enqueue(children[i]);
+        }
+        return descendants;
+
+        static string[] ThreadDirectories(int pid)
+        {
+            try { return Directory.GetDirectories($"/proc/{pid}/task"); }
+            catch (DirectoryNotFoundException) { return []; }
+        }
+    }
+
+    [System.Runtime.InteropServices.DllImport("/usr/lib/libproc.dylib", EntryPoint = "proc_listchildpids", SetLastError = true)]
+    private static extern int ListChildren(int parent, [System.Runtime.InteropServices.Out] int[] children, int size);
+
+    private static bool Running(int pid)
+    {
+        try { using var process = Process.GetProcessById(pid); return !process.HasExited; }
+        catch (ArgumentException) { return false; }
+    }
+
+    internal static async Task WaitForDescendantsAsync(HashSet<int> descendants, CancellationToken token)
+    {
+        while (descendants.Any(Running)) await Task.Delay(10, token);
+    }
+
     private static async Task<bool> StopAsync(Process process, CancellationToken token)
     {
         try
         {
-            if (!process.HasExited) process.Kill(entireProcessTree: true);
+            HashSet<int> descendants = [];
+            var discovered = true;
+            try
+            {
+                if ((OperatingSystem.IsMacOS() || OperatingSystem.IsLinux()) && !process.HasExited)
+                    descendants = Descendants(process.Id, token);
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or Win32Exception or DllNotFoundException or EntryPointNotFoundException or OperationCanceledException)
+            {
+                Console.Error.WriteLine($"caravel dev: could not enumerate descendants of {process.Id}: {error.Message}");
+                discovered = false;
+            }
+            finally
+            {
+                try { if (!process.HasExited) process.Kill(entireProcessTree: true); }
+                catch (InvalidOperationException) when (process.HasExited) { }
+            }
             await process.WaitForExitAsync(token);
-            return true;
+            await WaitForDescendantsAsync(descendants, token);
+            return discovered;
         }
-        catch (InvalidOperationException) when (process.HasExited) { return true; }
         catch (Exception exception) when (exception is Win32Exception or InvalidOperationException or AggregateException or OperationCanceledException)
         {
             Console.Error.WriteLine($"caravel dev: could not confirm shutdown of process {process.Id} within the shutdown window: {exception.Message}");
