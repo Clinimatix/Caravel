@@ -10,8 +10,12 @@ param(
 function Get-CaravelInstallerCatalog {
     @{
         stable = $null
-        prerelease = '26.1.4-rc3'
+        prerelease = '26.1.5-rc3'
         releases = @{
+            '26.1.5-rc3' = @{
+                sha256 = '88f0e6bed919ed40c20d28aa1939dce3bb18693c1542eec78a354f66057cb967'
+                commit = '943541ccb6b2b95c158bdb0074c3bfc634722f5e'
+            }
             '26.1.4-rc3' = @{
                 sha256 = '4e352ef3da6a24f8aa9f1bb3ad571751043cb55c54a20e14a29492ece604f9bc'
                 commit = '6ed425cb5cd80611f290c5028ccc6e3e4204e555'
@@ -19,6 +23,10 @@ function Get-CaravelInstallerCatalog {
             '26.1.3-rc3' = @{
                 sha256 = '5d9b1ebe834e188a5d3672901e1398047cb10d63837b671b08eff8e2e243620d'
                 commit = '2e2a10e57afa6df1edecf56584496cfe2fb88e47'
+            }
+            '26.1.5-rc2' = @{
+                sha256 = 'b51063881a8797c99d58536acc00ef9af3a7c263ae9b72c512a4b21a5438d82d'
+                commit = 'b5fd9308fcea22ab9831cf7d440b8f7e1b48a6fa'
             }
             '26.1.4-rc2' = @{
                 sha256 = '69f3460f998ccc6f3852cef169df55ed3fa69870b7f11fdae7f3e766e5af9d17'

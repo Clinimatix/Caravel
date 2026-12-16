@@ -31,13 +31,19 @@ function MustFail([scriptblock]$Action, [string]$Message) {
 $publishedCatalog = Get-CaravelInstallerCatalog
 Assert ($null -eq $publishedCatalog.stable) 'Stable channel must remain unavailable until a stable release is reviewed'
 Assert ($publishedCatalog.releases.ContainsKey($publishedCatalog.prerelease)) 'Prerelease channel is not cataloged'
-Assert ($publishedCatalog.prerelease -ceq '26.1.4-rc3') 'Prerelease channel did not advance to the reviewed release candidate'
-$servicedRc3 = $publishedCatalog.releases[$publishedCatalog.prerelease]
+Assert ($publishedCatalog.prerelease -ceq '26.1.5-rc3') 'Prerelease channel did not advance to the reviewed release candidate'
+$currentrc3 = $publishedCatalog.releases['26.1.5-rc3']
+Assert ($currentrc3.sha256 -ceq '88f0e6bed919ed40c20d28aa1939dce3bb18693c1542eec78a354f66057cb967') '26.1.5-rc3 archive pin changed'
+Assert ($currentrc3.commit -ceq '943541ccb6b2b95c158bdb0074c3bfc634722f5e') '26.1.5-rc3 source pin changed'
+$servicedRc3 = $publishedCatalog.releases['26.1.4-rc3']
 Assert ($servicedRc3.sha256 -ceq '4e352ef3da6a24f8aa9f1bb3ad571751043cb55c54a20e14a29492ece604f9bc') 'Serviced RC3 archive pin changed'
 Assert ($servicedRc3.commit -ceq '6ed425cb5cd80611f290c5028ccc6e3e4204e555') 'Serviced RC3 source pin changed'
 $rc3 = $publishedCatalog.releases['26.1.3-rc3']
 Assert ($rc3.sha256 -ceq '5d9b1ebe834e188a5d3672901e1398047cb10d63837b671b08eff8e2e243620d') 'RC3 archive pin changed'
 Assert ($rc3.commit -ceq '2e2a10e57afa6df1edecf56584496cfe2fb88e47') 'RC3 source pin changed'
+$currentrc2 = $publishedCatalog.releases['26.1.5-rc2']
+Assert ($currentrc2.sha256 -ceq 'b51063881a8797c99d58536acc00ef9af3a7c263ae9b72c512a4b21a5438d82d') '26.1.5-rc2 archive pin changed'
+Assert ($currentrc2.commit -ceq 'b5fd9308fcea22ab9831cf7d440b8f7e1b48a6fa') '26.1.5-rc2 source pin changed'
 $servicedRc2 = $publishedCatalog.releases['26.1.4-rc2']
 Assert ($servicedRc2.sha256 -ceq '69f3460f998ccc6f3852cef169df55ed3fa69870b7f11fdae7f3e766e5af9d17') 'Serviced RC2 archive pin changed'
 Assert ($servicedRc2.commit -ceq '71004bfe568bf71b9ef6b75996aca02dd687482c') 'Serviced RC2 source pin changed'

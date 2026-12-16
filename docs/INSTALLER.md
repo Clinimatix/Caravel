@@ -30,7 +30,7 @@ Get-Content ./caravel-install.ps1
 To select a specific version, run the verified script with `-Version`:
 
 ```powershell
-./caravel-install.ps1 -Version 26.1.4-rc3
+./caravel-install.ps1 -Version 26.1.5-rc3
 ```
 
 Avoid piping an unverified download into `Invoke-Expression`. The script's embedded catalog
@@ -62,15 +62,15 @@ file according to your normal review workflow.
 
 The default `-Channel stable` selects the catalog's reviewed stable release. No stable
 release is cataloged yet, so it stops with guidance instead of silently installing an RC.
-`-Channel prerelease` currently selects `26.1.4-rc3`. `-Version` overrides the channel and
-must match an exact catalog entry. Use `-Version 26.1.4-rc2` for the serviced RC2 line. Earlier catalog entries remain available for rollback. Unsupported versions fail before download.
+`-Channel prerelease` currently selects `26.1.5-rc3`. `-Version` overrides the channel and
+must match an exact catalog entry. Use `-Version 26.1.5-rc2` for the serviced RC2 line. Earlier catalog entries remain available for rollback. Unsupported versions fail before download.
 
 The default destination is `$HOME/.caravel/tools/<version>`; `-InstallRoot <directory>`
 selects another writable root. Invoke the printed full path, for example:
 
 ```powershell
-& "$HOME/.caravel/tools/26.1.4-rc3/caravel" version
-& "$HOME/.caravel/tools/26.1.4-rc3/caravel" new MyApp
+& "$HOME/.caravel/tools/26.1.5-rc3/caravel" version
+& "$HOME/.caravel/tools/26.1.5-rc3/caravel" new MyApp
 ```
 
 Earlier version directories remain available for rollback. Repeating the same version
