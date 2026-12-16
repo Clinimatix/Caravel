@@ -138,13 +138,16 @@ internal static class DevCommands
 
     private static async Task<bool> StopAsync(Process process, CancellationToken token)
     {
+        var windowsDescendants = new List<Process>();
         try
         {
             HashSet<int> descendants = [];
             var discovered = true;
             try
             {
-                if ((OperatingSystem.IsMacOS() || OperatingSystem.IsLinux()) && !process.HasExited)
+                if (OperatingSystem.IsWindows() && !process.HasExited)
+                    WindowsProcessTree.Capture(process, windowsDescendants, token);
+                else if ((OperatingSystem.IsMacOS() || OperatingSystem.IsLinux()) && !process.HasExited)
                     descendants = Descendants(process.Id, token);
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException or Win32Exception or DllNotFoundException or EntryPointNotFoundException or OperationCanceledException)
@@ -158,6 +161,7 @@ internal static class DevCommands
                 catch (InvalidOperationException) when (process.HasExited) { }
             }
             await process.WaitForExitAsync(token);
+            await Task.WhenAll(windowsDescendants.Select(child => child.WaitForExitAsync(token)));
             await WaitForDescendantsAsync(descendants, token);
             return discovered;
         }
@@ -165,6 +169,10 @@ internal static class DevCommands
         {
             Console.Error.WriteLine($"caravel dev: could not confirm shutdown of process {process.Id} within the shutdown window: {exception.Message}");
             return false;
+        }
+        finally
+        {
+            foreach (var child in windowsDescendants) child.Dispose();
         }
     }
 }
