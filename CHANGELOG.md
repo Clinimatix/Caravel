@@ -1,5 +1,10 @@
 # Changelog
 
+## 26.1.5-rc2
+
+- Update Windows authentication to Negotiate 10.0.16 and mail delivery to MailKit 4.18.2. Applications with direct dependency pins should align them before restoring their locks.
+- Bosun waits for watcher descendants during development shutdown on Windows, Linux and macOS.
+
 ## 26.1.4-rc2
 
 - Update the Bosun Identity starter and Identity sample to use Identity EF 10.0.16. Service the OpenID Connect sample and bearer test dependencies with Microsoft.Bcl.Cryptography 10.0.16.

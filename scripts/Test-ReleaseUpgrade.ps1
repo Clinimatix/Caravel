@@ -1,5 +1,5 @@
 param(
-    [string]$BaselineVersion = '26.1.3-rc2',
+    [string]$BaselineVersion = '26.1.4-rc2',
     [string]$CandidatePackageDirectory
 )
 

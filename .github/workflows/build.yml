@@ -167,7 +167,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Browser installation failed.' }
       - name: Verify the Windows-built Identity starter without repacking
         shell: pwsh
-        run: ./scripts/Test-IdentityStarterSmoke.ps1 -CandidatePackageDirectory "$PWD/release-packages" -Browser
+        run: ./scripts/Test-IdentityStarterSmoke.ps1 -CandidatePackageDirectory "$PWD/release-packages" -Browser -VerifyBosunShutdown
       - name: Retain security regression results
         if: always()
         shell: pwsh

@@ -60,8 +60,35 @@ public sealed class DevCommandTests(DevProcessFixture fixture) : IClassFixture<D
         try
         {
             var pids = (await web.WaitReadyAsync()).Concat(await worker.WaitReadyAsync()).ToArray();
+            var port = int.Parse(await File.ReadAllTextAsync(web.ReadyPath + ".child.port"));
+            using var before = new System.Net.Sockets.TcpClient();
+            await before.ConnectAsync(System.Net.IPAddress.Loopback, port, cancel.Token);
+            if (OperatingSystem.IsWindows())
+            {
+                using var root = Process.GetProcessById(pids[0]);
+                var descendants = new List<WindowsProcessTree.OwnedProcess>();
+                try
+                {
+                    WindowsProcessTree.Capture(root, descendants, cancel.Token);
+                    Assert.Contains(descendants, process => process.Id == pids[1]);
+                    Assert.True(WindowsProcessTree.HasListener([pids[1]], ipv6: false));
+                }
+                finally { foreach (var process in descendants) process.Dispose(); }
+            }
+            else if (OperatingSystem.IsMacOS() || OperatingSystem.IsLinux())
+                Assert.Contains(pids[1], DevCommands.Descendants(pids[0], cancel.Token));
+            var joined = DevCommands.WaitForDescendantsAsync([pids[1]], cancel.Token);
+            Assert.False(joined.IsCompleted);
             await File.WriteAllTextAsync(worker.ReleasePath, "exit");
             Assert.Equal(expected, await run.WaitAsync(TimeSpan.FromSeconds(15)));
+            using var after = new System.Net.Sockets.TcpClient();
+            var error = await Assert.ThrowsAsync<System.Net.Sockets.SocketException>(async () =>
+            {
+                await after.ConnectAsync(System.Net.IPAddress.Loopback, port, cancel.Token);
+                Assert.Fail($"Listener {port} accepted {after.Client.LocalEndPoint} after shutdown. Watcher {pids[0]} running={IsRunning(pids[0])}, child {pids[1]} running={IsRunning(pids[1])}, owned IPv4 listener={OperatingSystem.IsWindows() && WindowsProcessTree.HasListener([pids[1]], ipv6: false)}.");
+            });
+            Assert.Equal(System.Net.Sockets.SocketError.ConnectionRefused, error.SocketErrorCode);
+            await joined;
             await AssertStoppedAsync(pids);
         }
         finally { cancel.Cancel(); await run.WaitAsync(TimeSpan.FromSeconds(15)); }
@@ -134,6 +161,12 @@ public sealed class DevProcessFixture : IAsyncLifetime
                 using var child = Process.Start(info)!;
                 pids.Add(child.Id);
                 while (!File.Exists(ready + ".child")) await Task.Delay(10);
+            }
+            using var listener = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+            if (ready.EndsWith(".child"))
+            {
+                listener.Start();
+                await File.WriteAllTextAsync(ready + ".port", ((System.Net.IPEndPoint)listener.LocalEndpoint).Port.ToString());
             }
             await File.WriteAllTextAsync(ready + ".tmp", string.Join(',', pids));
             File.Move(ready + ".tmp", ready);
