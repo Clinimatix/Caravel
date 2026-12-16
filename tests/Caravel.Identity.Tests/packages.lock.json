@@ -450,11 +450,11 @@
       },
       "MimeKit": {
         "type": "Transitive",
-        "resolved": "4.18.1",
-        "contentHash": "D8AfFVMFVJldWmhQWCziC9nWUN/zayFFBAKpyjVyCeh0tqBiI9jtUVuMrKgWw1EGnCp09msDZldbRvp2jfUehQ==",
+        "resolved": "4.18.2",
+        "contentHash": "aYnwCCq+ZgQIsnHSJd3TMeGqf/Rz/9jYEItXpOoG3E2REOCZtLishwBSDFl2wQ/W2SB5wBsvE38DgHZ0IEyz4Q==",
         "dependencies": {
           "BouncyCastle.Cryptography": "2.7.0",
-          "System.Security.Cryptography.Pkcs": "10.0.0"
+          "System.Security.Cryptography.Pkcs": "10.0.13"
         }
       },
       "Npgsql": {
@@ -580,12 +580,12 @@
         "type": "Project",
         "dependencies": {
           "Azure.Core": "[1.65.0, )",
-          "Clinimatix.Caravel.AspNetCore": "[26.1.4-rc2, )",
-          "Clinimatix.Caravel.Auth": "[26.1.4-rc2, )",
-          "Clinimatix.Caravel.Clarion": "[26.1.4-rc2, )",
-          "Clinimatix.Caravel.Events": "[26.1.4-rc2, )",
-          "Clinimatix.Caravel.Mail": "[26.1.4-rc2, )",
-          "Clinimatix.Caravel.Queues": "[26.1.4-rc2, )",
+          "Clinimatix.Caravel.AspNetCore": "[26.1.5-rc2, )",
+          "Clinimatix.Caravel.Auth": "[26.1.5-rc2, )",
+          "Clinimatix.Caravel.Clarion": "[26.1.5-rc2, )",
+          "Clinimatix.Caravel.Events": "[26.1.5-rc2, )",
+          "Clinimatix.Caravel.Mail": "[26.1.5-rc2, )",
+          "Clinimatix.Caravel.Queues": "[26.1.5-rc2, )",
           "Microsoft.AspNetCore.Identity.EntityFrameworkCore": "[10.0.16, )",
           "Microsoft.Data.SqlClient": "[6.1.8, )",
           "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.15, )",
@@ -597,7 +597,7 @@
       "Clinimatix.Caravel.AspNetCore": {
         "type": "Project",
         "dependencies": {
-          "Clinimatix.Caravel.Core": "[26.1.4-rc2, )"
+          "Clinimatix.Caravel.Core": "[26.1.5-rc2, )"
         }
       },
       "Clinimatix.Caravel.Auth": {
@@ -628,8 +628,8 @@
       "Clinimatix.Caravel.Mail": {
         "type": "Project",
         "dependencies": {
-          "Clinimatix.Caravel.Queues": "[26.1.4-rc2, )",
-          "MailKit": "[4.18.1, )",
+          "Clinimatix.Caravel.Queues": "[26.1.5-rc2, )",
+          "MailKit": "[4.18.2, )",
           "System.Security.Cryptography.Pkcs": "[10.0.15, )"
         }
       },
@@ -657,11 +657,11 @@
       },
       "MailKit": {
         "type": "CentralTransitive",
-        "requested": "[4.18.1, )",
-        "resolved": "4.18.1",
-        "contentHash": "EssBsnKHvIcH1QpqqsVUEWAlAHI3dkGXJpKAzSNJ8PGjClNynSo9bRkT68jVZkxhREm0Z51Dwu3127f4WfIiRg==",
+        "requested": "[4.18.2, )",
+        "resolved": "4.18.2",
+        "contentHash": "ofqddpSbdrD00NqTD0ZyVfKvrl/ZZ70VFFEQ+DuR8r8CdbY3U02/sdb0CSQBNUqJifsXfVHIwRe1ToR2MvJJkw==",
         "dependencies": {
-          "MimeKit": "4.18.1"
+          "MimeKit": "4.18.2"
         }
       },
       "Microsoft.AspNetCore.Identity.EntityFrameworkCore": {
