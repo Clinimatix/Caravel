@@ -138,7 +138,7 @@ internal static class DevCommands
 
     private static async Task<bool> StopAsync(Process process, CancellationToken token)
     {
-        var windowsDescendants = new List<Process>();
+        var windowsDescendants = new List<WindowsProcessTree.OwnedProcess>();
         try
         {
             HashSet<int> descendants = [];

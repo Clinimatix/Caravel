@@ -66,7 +66,7 @@ public sealed class DevCommandTests(DevProcessFixture fixture) : IClassFixture<D
             if (OperatingSystem.IsWindows())
             {
                 using var root = Process.GetProcessById(pids[0]);
-                var descendants = new List<Process>();
+                var descendants = new List<WindowsProcessTree.OwnedProcess>();
                 try
                 {
                     WindowsProcessTree.Capture(root, descendants, cancel.Token);
