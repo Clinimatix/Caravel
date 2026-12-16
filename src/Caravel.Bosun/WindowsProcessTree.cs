@@ -7,7 +7,7 @@ namespace Caravel.Bosun;
 
 internal static class WindowsProcessTree
 {
-    internal static void Capture(Process root, List<Process> descendants, CancellationToken token)
+    internal static void Capture(Process root, List<OwnedProcess> descendants, CancellationToken token)
     {
         const uint snapshotProcesses = 2;
         const int noMoreFiles = 18;
@@ -27,9 +27,9 @@ internal static class WindowsProcessTree
         var error = Marshal.GetLastPInvokeError();
         if (error != noMoreFiles) throw new Win32Exception(error);
 
-        var pending = new Queue<Process>();
+        var pending = new Queue<(int Id, DateTime Created)>();
         var seen = new HashSet<int> { root.Id };
-        pending.Enqueue(root);
+        pending.Enqueue((root.Id, root.StartTime.ToUniversalTime()));
         while (pending.TryDequeue(out var parent))
         {
             if (!children.TryGetValue(parent.Id, out var ids)) continue;
@@ -37,25 +37,58 @@ internal static class WindowsProcessTree
             {
                 token.ThrowIfCancellationRequested();
                 if (!seen.Add(id)) continue;
-                Process? child = null;
+                var handle = OpenProcess(Synchronize | QueryLimitedInformation, false, id);
+                if (handle.IsInvalid)
+                {
+                    var openError = Marshal.GetLastPInvokeError();
+                    handle.Dispose();
+                    if (openError == 87) continue; // The process exited after the snapshot.
+                    throw new Win32Exception(openError, $"Could not open process {id} for a shutdown wait (error {openError}).");
+                }
+                var child = new OwnedProcess(id, handle);
                 try
                 {
-                    child = Process.GetProcessById(id);
-                    // Pin the process object before checking creation time or waiting on exit.
-                    // A stale parent PID or a reused child PID does not identify an owned process.
-                    _ = child.SafeHandle;
-                    var created = child.StartTime.ToUniversalTime();
-                    if (created < parent.StartTime.ToUniversalTime() || created > started) continue;
+                    if (!GetProcessTimes(handle, out var creation, out _, out _, out _))
+                        throw new Win32Exception(Marshal.GetLastPInvokeError());
+                    var created = DateTime.FromFileTimeUtc(creation);
+                    if (created < parent.Created || created > started) continue;
                     descendants.Add(child);
-                    pending.Enqueue(child);
+                    pending.Enqueue((id, created));
                     child = null;
                 }
-                catch (ArgumentException) { } // Already exited.
-                catch (InvalidOperationException) { } // Exited before the handle opened.
                 finally { child?.Dispose(); }
             }
         }
     }
+
+    private const uint Synchronize = 0x00100000;
+    private const uint QueryLimitedInformation = 0x1000;
+
+    internal sealed class OwnedProcess(int id, SafeProcessHandle handle) : IDisposable
+    {
+        internal int Id => id;
+        internal async Task WaitForExitAsync(CancellationToken token)
+        {
+            while (true)
+            {
+                var result = WaitForSingleObject(handle, 0);
+                if (result == 0) return;
+                if (result != 258) throw new Win32Exception(Marshal.GetLastPInvokeError());
+                await Task.Delay(10, token);
+            }
+        }
+        public void Dispose() => handle.Dispose();
+    }
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern SafeProcessHandle OpenProcess(uint access, bool inherit, int id);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool GetProcessTimes(SafeProcessHandle handle, out long creation,
+        out long exit, out long kernel, out long user);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern uint WaitForSingleObject(SafeProcessHandle handle, uint milliseconds);
 
     // Winsock may still expose an owned listener while a terminated process is being
     // cleaned up. Keep the process handles open until the TCP owner tables clear.
