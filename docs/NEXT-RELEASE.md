@@ -1,9 +1,11 @@
 # Published RC3 and first stable release
 
-[26.1.3-rc3](https://github.com/Clinimatix/Caravel/releases/tag/v26.1.3-rc3) is published.
-The minimum first-stable version is **26.1.3**. Before release, check the highest published
+[26.1.5-rc3](https://github.com/Clinimatix/Caravel/releases/tag/v26.1.5-rc3) is published.
+The minimum first-stable version is **26.1.5**. Before release, check the highest published
 26.1 patch and carry any higher numeric floor into subsequent releases. Never replace
 published packages or move tags. See [release policy](RELEASE-POLICY.md).
+
+After each preview publication, run `pwsh -File scripts/Test-PreviewGuides.ps1` from the repository root. Confirm both release tags on GitHub and check the package pins on NuGet.
 
 ## Bounded RC3 scope
 

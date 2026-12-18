@@ -39,7 +39,7 @@ New packages are added when there's real integration work to do. Caching, for ex
 
 ## Where things stand
 
-The current prerelease is [**26.1.3-rc3**](https://github.com/Clinimatix/Caravel/releases/tag/v26.1.3-rc3). Pin this version for Bosun and application packages. [GitHub releases](https://github.com/Clinimatix/Caravel/releases) and [NuGet](https://www.nuget.org/profiles/Clinimatix) are the canonical distribution locations. Broader development is organized into architecture milestones:
+The current prerelease is [**26.1.5-rc3**](https://github.com/Clinimatix/Caravel/releases/tag/v26.1.5-rc3). Pin this version for Bosun and application packages. [GitHub releases](https://github.com/Clinimatix/Caravel/releases) and [NuGet](https://www.nuget.org/profiles/Clinimatix) are the canonical distribution locations. Broader development is organized into architecture milestones:
 
 | Milestone | Focus | Status |
 | --- | --- | --- |
@@ -94,7 +94,7 @@ Release qualification covers the exact release commit, supported platforms and d
 
 Work toward stable 26.1 includes the required [minimum AI capability gate](NEXT-RELEASE.md#minimum-ai-capability-gate-for-first-stable), integration feedback, fixes, documentation and upgrade validation. RCs remain public previews, not stable releases or a compatibility commitment. See the [release policy](RELEASE-POLICY.md) and [changelog](../CHANGELOG.md) for status and changes.
 
-The minimum version for first stable is currently `26.1.3`. A higher published patch would raise that floor. See the [release policy](RELEASE-POLICY.md) for version ordering and compatibility.
+The minimum version for first stable is currently `26.1.5`. A higher published patch would raise that floor. See the [release policy](RELEASE-POLICY.md) for version ordering and compatibility.
 
 ## Non-goals
 

@@ -2,9 +2,11 @@
 
 Follow the [quick start](../README.md#quick-start) to install the CLI, create a Razor app and check its first route. This guide explains how to choose a starter, register services and map endpoints.
 
+For a standalone install, use the [repository installer](../scripts/install.ps1) with `-Channel prerelease`. The [website installer](https://caravel.clinimatix.com/install.ps1) may still select an older preview. Check `caravel --version` against your package pins before creating a project.
+
 ## Creating and running an app
 
-These commands use Bosun `26.1.3-rc3`. Run them from the directory where you want to create the app. Each `caravel new` command creates a new project directory. Choose the starter that matches your application.
+Use the Bosun version in the quick start. Run them from the directory where you want to create the app. Each `caravel new` command creates a new project directory. Choose the starter that matches your application.
 
 | Command | What it does |
 | --- | --- |

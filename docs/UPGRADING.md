@@ -1,21 +1,21 @@
-# Upgrading to 26.1.3-rc3
+# Upgrading to 26.1.5-rc3
 
-Use the [published RC3 release](https://github.com/Clinimatix/Caravel/releases/tag/v26.1.3-rc3) to upgrade an existing .NET 10 application. The upgrade from 26.1.3-rc2 preserves the tested Identity, Clarion and queue schemas. Applications coming from RC1 can also adopt the Identity starter and optional Azure Blob storage introduced in RC2. Review your application's policies, migrations and transport configuration before using those additions.
+Use the [published RC3 release](https://github.com/Clinimatix/Caravel/releases/tag/v26.1.5-rc3) to upgrade an existing .NET 10 application. Compare your Identity, Clarion and queue schemas with the target version and test migrations on a copy of your database. Applications coming from RC1 can also adopt the Identity starter and optional Azure Blob storage introduced in RC2. Review your application's policies, migrations and transport configuration before using those additions.
 
-Use a configured feed containing `26.1.3-rc3`. The packages are available from [NuGet](https://www.nuget.org/profiles/Clinimatix) or the [GitHub release ZIP](RELEASE-POLICY.md#using-a-release-zip). The [RC2 upgrade guide](https://github.com/Clinimatix/Caravel/blob/v26.1.3-rc2/docs/UPGRADING.md) retains instructions for that historical target.
+Use a configured feed containing `26.1.5-rc3`. The packages are available from [NuGet](https://www.nuget.org/profiles/Clinimatix) or the [GitHub release ZIP](RELEASE-POLICY.md#using-a-release-zip). The [26.1.3-rc2 upgrade guide](https://github.com/Clinimatix/Caravel/blob/v26.1.3-rc2/docs/UPGRADING.md) retains instructions for that historical target.
 
 ## Update package pins and locks
 
 Keep all first-party `Clinimatix.Caravel.*` package references on the same exact version. Update every reference you use, including central package versions in `Directory.Packages.props` if applicable. For example:
 
 ```powershell
-dotnet add package Clinimatix.Caravel.AspNetCore --version 26.1.3-rc3
-dotnet add package Clinimatix.Caravel.Auth --version 26.1.3-rc3
-dotnet add package Clinimatix.Caravel.Queues --version 26.1.3-rc3
-dotnet tool update --global Clinimatix.Caravel.Bosun --version 26.1.3-rc3
+dotnet add package Clinimatix.Caravel.AspNetCore --version 26.1.5-rc3
+dotnet add package Clinimatix.Caravel.Auth --version 26.1.5-rc3
+dotnet add package Clinimatix.Caravel.Queues --version 26.1.5-rc3
+dotnet tool update --global Clinimatix.Caravel.Bosun --version 26.1.5-rc3
 ```
 
-For a manifest-managed Bosun tool, use `dotnet tool update Clinimatix.Caravel.Bosun --version 26.1.3-rc3` in its manifest directory. Update only tools and packages your application uses. Caravel namespaces and the `caravel` command stay the same.
+For a manifest-managed Bosun tool, use `dotnet tool update Clinimatix.Caravel.Bosun --version 26.1.5-rc3` in its manifest directory. Update only tools and packages your application uses. Caravel namespaces and the `caravel` command stay the same.
 
 Regenerate dependency locks deliberately, inspect the changes and commit them alongside version pins:
 
@@ -52,7 +52,7 @@ The small browser UI supports password sign-in/sign-out and work items. Registra
 ## Opt into Azure Blob storage
 
 ```powershell
-dotnet add package Clinimatix.Caravel.Storage.Azure --version 26.1.3-rc3
+dotnet add package Clinimatix.Caravel.Storage.Azure --version 26.1.5-rc3
 ```
 
 The new package is optional. Core, Bosun and local storage remain independent of Azure. Supply your own `BlobContainerClient` for an existing container; registration never provisions resources or discovers credentials.
