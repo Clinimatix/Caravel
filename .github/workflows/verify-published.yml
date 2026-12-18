@@ -23,7 +23,7 @@ jobs:
           VERSION: ${{ inputs.version }}
           SHA256: ${{ inputs.sha256 }}
         run: |
-          if ($env:VERSION -cnotmatch '^[0-9]{2}\.[0-9]+\.[0-9]+-rc[0-9]+$' -or $env:SHA256 -cnotmatch '^[a-f0-9]{64}$') { throw 'Invalid exact-release input.' }
+          if ($env:VERSION -cnotmatch '^[0-9]{2}\.[0-9]+\.[0-9]+(?:-rc[0-9]+)?\z' -or $env:SHA256 -cnotmatch '^[a-f0-9]{64}\z') { throw 'Invalid exact-release input.' }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: v${{ inputs.version }}
@@ -44,7 +44,12 @@ jobs:
           $env:NUGET_HTTP_CACHE_PATH = Join-Path $env:RUNNER_TEMP 'caravel-published-http-cache'
           $env:DOTNET_GENERATE_ASPNET_CERTIFICATE = 'false'
           New-Item -ItemType Directory artifacts/published-consumer -Force | Out-Null
-          $commit = (git rev-parse HEAD).Trim()
+          $commit = (git rev-parse --verify "refs/tags/v$env:VERSION^{commit}").Trim()
+          if ($LASTEXITCODE -ne 0 -or $commit -cnotmatch '^[a-f0-9]{40}\z' -or
+              (git rev-parse --verify HEAD) -cne $commit) { throw 'Release tag checkout mismatch.' }
+          $workflowSha = $env:GITHUB_SHA
+          @{ WorkflowSha = $workflowSha; ReleaseTag = "v$env:VERSION"; ReleaseCommit = $commit } |
+            ConvertTo-Json | Set-Content artifacts/published-consumer/provenance.json
           $asset = "Clinimatix.Caravel.$env:VERSION.packages.zip"
           gh release download "v$env:VERSION" --repo Clinimatix/Caravel --pattern $asset --dir artifacts/published-consumer
           if ($LASTEXITCODE -ne 0) { throw 'Cannot retain published release.' }
@@ -79,7 +84,11 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Published Bosun installation failed.' }
           & artifacts/published-consumer/tool/caravel.exe --version
           if ($LASTEXITCODE -ne 0) { throw 'Published Bosun execution failed.' }
-          ./scripts/Test-IdentityStarterSmoke.ps1 -CandidatePackageDirectory "$PWD/artifacts/published-consumer/feed"
+          # Tagged smoke scripts use GITHUB_SHA as the expected package source.
+          try {
+            $env:GITHUB_SHA = $commit
+            ./scripts/Test-IdentityStarterSmoke.ps1 -CandidatePackageDirectory "$PWD/artifacts/published-consumer/feed"
+          } finally { $env:GITHUB_SHA = $workflowSha }
           if ($LASTEXITCODE -ne 0) { throw 'Published Identity starter regression checks failed.' }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
@@ -87,5 +96,6 @@ jobs:
           name: published-consumer-${{ inputs.version }}
           path: |
             artifacts/published-consumer/packages.json
+            artifacts/published-consumer/provenance.json
             artifacts/identity-starter-evidence
           if-no-files-found: error
