@@ -63,7 +63,7 @@ internal sealed class SmtpMailSender(MailOptions options, SmtpMailOptions smtp) 
             await client.ConnectAsync(smtp.Host, smtp.Port, security, linked.Token).ConfigureAwait(false);
             if (smtp.UserName is not null)
                 await client.AuthenticateAsync(smtp.UserName, smtp.Password!, linked.Token).ConfigureAwait(false);
-            await client.SendAsync(mime, linked.Token).ConfigureAwait(false);
+            await client.SendAsync(new MailKit.SendRequest(mime), linked.Token).ConfigureAwait(false);
             // A failed QUIT after successful acceptance must not turn delivery into an avoidable duplicate retry.
             try { await client.DisconnectAsync(true, linked.Token).ConfigureAwait(false); }
             catch (Exception exception) when (exception is IOException or MailKit.ProtocolException or MailKit.CommandException or OperationCanceledException) { }

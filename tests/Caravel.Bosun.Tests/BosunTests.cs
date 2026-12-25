@@ -160,9 +160,12 @@ public sealed class BosunTests
                 .ToDictionary(package => (string)package.Attribute("Include")!, package => (string?)package.Attribute("Version"));
             Assert.Equal("6.1.8", packagePins["Microsoft.Data.SqlClient"]);
             var centralPackages = System.Xml.Linq.XDocument.Load(Path.Combine(AppContext.BaseDirectory, "CentralPackages.props"));
-            var centralAzureCore = Assert.Single(centralPackages.Descendants("PackageVersion"),
-                package => (string?)package.Attribute("Include") == "Azure.Core");
-            Assert.Equal((string?)centralAzureCore.Attribute("Version"), packagePins["Azure.Core"]);
+            foreach (var id in new[] { "Azure.Core", "System.Security.Cryptography.Pkcs" })
+            {
+                var central = Assert.Single(centralPackages.Descendants("PackageVersion"),
+                    package => (string?)package.Attribute("Include") == id);
+                Assert.Equal((string?)central.Attribute("Version"), packagePins[id]);
+            }
             Assert.True(File.Exists(Path.Combine(target, "SessionEndpoints.cs")));
             Assert.True(File.Exists(Path.Combine(target, "WorkItemEndpoints.cs")));
             Assert.True(File.Exists(Path.Combine(target, "wwwroot", "work-items.js")));

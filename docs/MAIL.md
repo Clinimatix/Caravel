@@ -130,3 +130,13 @@ For isolated tests, register only capture/fake senders and use synthetic recipie
 Capture must fail closed when full; never fall back to SMTP or another external sender.
 Do not register production transports as a fallback in a test host. Queue/outbox payloads
 still contain message content; keep token-bearing links out of test output and diagnostics.
+
+## Moving from MailKit 4 to 5
+
+Applications that only call Caravel's `IMailSender.SendAsync` can keep that call. When upgrading to a Caravel build that uses MailKit 5, check direct references and central pins in every consuming project.
+
+- Remove unused MailKit and MimeKit 4.18.2 references. A direct MailKit 4 pin can cause a package downgrade. Mixing full MimeKit 4 with MimeKit.Core 5 can give two definitions of `MimeMessage`.
+- For direct SMTP use, reference MailKit 5.2.0 and change the existing send call to `await client.SendAsync(new MailKit.SendRequest(message), cancellationToken);` where `message` is a `MimeKit.MimeMessage`.
+- MailKit now brings in MimeKit.Core. For full MIME cryptography support, explicitly reference MimeKit 5.2.0. If you use BouncyCastle directly, declare your own dependency instead of relying on MailKit to supply it. Align any direct System.Security.Cryptography.Pkcs pin with 10.0.16 on .NET 10, including in previously generated Identity projects.
+
+Regenerate application locks with `dotnet restore --force-evaluate`, review the graph, then run `dotnet restore --locked-mode`, rebuild and retest delivery. See the [MailKit porting guide](https://github.com/jstedfast/MailKit/blob/master/PortingGuide.md) for other direct API changes.
