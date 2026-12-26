@@ -19,7 +19,7 @@
       "Clinimatix.Caravel.AspNetCore": {
         "type": "Project",
         "dependencies": {
-          "Clinimatix.Caravel.Core": "[26.1.5-rc3, )"
+          "Clinimatix.Caravel.Core": "[26.1.6-qualification.42e6e86, )"
         }
       },
       "Clinimatix.Caravel.Core": {

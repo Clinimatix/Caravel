@@ -63,10 +63,31 @@ jobs:
         timeout-minutes: 10
         shell: pwsh
         run: ./scripts/Test-PackageSmoke.ps1 -Browser
-      - name: Verify upgrade from published RC3
-        timeout-minutes: 10
+      - name: Verify upgrades from published RC2 and RC3 packages
+        timeout-minutes: 15
         shell: pwsh
-        run: ./scripts/Test-ReleaseUpgrade.ps1 -BaselineVersion 26.1.4-rc3
+        run: |
+          $pack = @(Get-Item -Path 'artifacts/smoke */packages')
+          if ($pack.Count -ne 1) { throw 'Expected one smoke-test package directory.' }
+          $packages = @(Get-ChildItem -LiteralPath $pack[0].FullName -Filter '*.nupkg' -File | Sort-Object Name)
+          if (!$packages.Count) { throw 'Missing tested packages.' }
+          $manifest = foreach ($package in $packages) {
+            [ordered]@{ File = $package.Name; SHA256 = (Get-FileHash -LiteralPath $package.FullName -Algorithm SHA256).Hash }
+          }
+          [ordered]@{ Commit = $env:GITHUB_SHA; SDK = (dotnet --version); Runtimes = @(dotnet --list-runtimes); Packages = $manifest } |
+            ConvertTo-Json -Depth 5 | Set-Content -LiteralPath artifacts/tested-packages.json
+          foreach ($baseline in '26.1.4-rc3', '26.1.5-rc2', '26.1.5-rc3') {
+            ./scripts/Test-ReleaseUpgrade.ps1 -BaselineVersion $baseline -CandidatePackageDirectory $pack[0].FullName
+          }
+      - name: Retain SQLite upgrade results
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: caravel-sqlite-upgrades-${{ github.sha }}-${{ matrix.os }}
+          path: |
+            artifacts/release upgrade */upgrade-results.json
+            artifacts/tested-packages.json
+          if-no-files-found: error
+          retention-days: 30
       - name: Retain tested candidate packages
         if: matrix.os == 'windows-latest'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

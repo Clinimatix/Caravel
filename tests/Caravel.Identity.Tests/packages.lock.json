@@ -571,12 +571,12 @@
         "type": "Project",
         "dependencies": {
           "Azure.Core": "[1.65.1, )",
-          "Clinimatix.Caravel.AspNetCore": "[26.1.5-rc3, )",
-          "Clinimatix.Caravel.Auth": "[26.1.5-rc3, )",
-          "Clinimatix.Caravel.Clarion": "[26.1.5-rc3, )",
-          "Clinimatix.Caravel.Events": "[26.1.5-rc3, )",
-          "Clinimatix.Caravel.Mail": "[26.1.5-rc3, )",
-          "Clinimatix.Caravel.Queues": "[26.1.5-rc3, )",
+          "Clinimatix.Caravel.AspNetCore": "[26.1.6-qualification.42e6e86, )",
+          "Clinimatix.Caravel.Auth": "[26.1.6-qualification.42e6e86, )",
+          "Clinimatix.Caravel.Clarion": "[26.1.6-qualification.42e6e86, )",
+          "Clinimatix.Caravel.Events": "[26.1.6-qualification.42e6e86, )",
+          "Clinimatix.Caravel.Mail": "[26.1.6-qualification.42e6e86, )",
+          "Clinimatix.Caravel.Queues": "[26.1.6-qualification.42e6e86, )",
           "Microsoft.AspNetCore.Identity.EntityFrameworkCore": "[10.0.16, )",
           "Microsoft.Data.SqlClient": "[6.1.8, )",
           "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.15, )",
@@ -588,7 +588,7 @@
       "Clinimatix.Caravel.AspNetCore": {
         "type": "Project",
         "dependencies": {
-          "Clinimatix.Caravel.Core": "[26.1.5-rc3, )"
+          "Clinimatix.Caravel.Core": "[26.1.6-qualification.42e6e86, )"
         }
       },
       "Clinimatix.Caravel.Auth": {
@@ -619,7 +619,7 @@
       "Clinimatix.Caravel.Mail": {
         "type": "Project",
         "dependencies": {
-          "Clinimatix.Caravel.Queues": "[26.1.5-rc3, )",
+          "Clinimatix.Caravel.Queues": "[26.1.6-qualification.42e6e86, )",
           "MailKit": "[5.2.0, )",
           "System.Security.Cryptography.Pkcs": "[10.0.16, )"
         }

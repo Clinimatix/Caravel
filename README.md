@@ -2,7 +2,7 @@
 
 Clinimatix Caravel is an open-source framework for building .NET applications with ASP.NET Core and Entity Framework Core. Inspired by Laravel, it offers named routes, data access and a command-line tool for creating and running apps. Choose the packages your app needs.
 
-Caravel **26.1 is a release candidate**. [Features](#what-you-can-build) | [Quick start](#quick-start) | [Documentation](https://github.com/Clinimatix/Caravel/blob/main/docs/README.md) | [Status](#project-status)
+[Features](#what-you-can-build) | [Quick start](#quick-start) | [Documentation](https://github.com/Clinimatix/Caravel/blob/main/docs/README.md) | [Status](#project-status)
 
 In a web app's `Program.cs`, this route responds to `GET /hello/Ada` with `Hello, Ada!`.
 
@@ -36,7 +36,7 @@ await app.RunAsync();
 - **Application services.** Service providers, async startup, `.env` configuration, built-in validation, consistent HTTP errors, and queue metrics through standard .NET diagnostics.
 - **Starters and samples.** Razor and API starters, an optional Identity starter with a browser command flow, data and worker samples, and an [authenticated backend sample](https://github.com/Clinimatix/Caravel/blob/main/docs/BACKEND-SAMPLE.md) that takes you from sign-in to durable processing to reporting.
 
-The packages are available on NuGet.
+Choose from these packages. Check [NuGet](https://www.nuget.org/profiles/Clinimatix) for published versions.
 
 | Package | What it gives you |
 | --- | --- |
@@ -58,10 +58,12 @@ The packages are available on NuGet.
 
 Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). The starter uses HTTPS. If you haven't set up a local development certificate, run `dotnet dev-certs https --trust`.
 
-From the directory where you want to create `MyApp`, install Bosun (the `caravel` CLI), create a Razor app and start it. Pin the tool and packages to the same release, using `26.1.5-rc3` once it appears on the package feed.
+This private qualification build is available only from the isolated candidate feed. Configure that feed before following these examples.
+
+From the directory where you want to create `MyApp`, install Bosun (the `caravel` CLI), create a Razor app and start it. Pin the tool and packages to the same release, using a feed that contains `26.1.6-qualification.42e6e86`.
 
 ```powershell
-dotnet tool install --global Clinimatix.Caravel.Bosun --version 26.1.5-rc3
+dotnet tool install --global Clinimatix.Caravel.Bosun --version 26.1.6-qualification.42e6e86
 caravel new MyApp
 caravel serve --project MyApp
 ```
@@ -77,7 +79,7 @@ dotnet run --project src/Caravel.Bosun -- serve --project MyApp
 
 Use `caravel new MyApi --stack api` for an API with request validation, OpenAPI and a health endpoint. Use `caravel new MyWorkspace --stack identity` for a web app with password sign-in and workspace access checks. Its generated README explains how to create the database and a test account. For file watching, run `caravel dev --project MyApp`.
 
-To add Caravel to an existing application, install only the [packages you need](https://www.nuget.org/profiles/Clinimatix) with an exact version, for example `dotnet add package Clinimatix.Caravel.AspNetCore --version 26.1.5-rc3`. Keep all first-party packages on the same version and review regenerated lock files. [Upgrading to RC3](https://github.com/Clinimatix/Caravel/blob/main/docs/UPGRADING.md) covers package pins, lock files and earlier schema changes. [GitHub release ZIPs](https://github.com/Clinimatix/Caravel/releases) remain available for [local-feed installation](https://github.com/Clinimatix/Caravel/blob/main/docs/RELEASE-POLICY.md#using-a-release-zip).
+To add Caravel to an existing application, use a feed containing the target version and pin each package you need. For example, run `dotnet add package Clinimatix.Caravel.AspNetCore --version 26.1.6-qualification.42e6e86`. When upgrading, update all Caravel packages together, including any central version pins. Regenerate and review your lock files, verify a locked restore and test migrations on a copy of your database. For direct mail dependencies, [review the MailKit 5 migration steps](docs/MAIL.md#moving-from-mailkit-4-to-5) before restoring. You can also [configure a local feed](https://github.com/Clinimatix/Caravel/blob/main/docs/RELEASE-POLICY.md#using-a-release-zip) from a matching release ZIP.
 
 ## Learn more
 
@@ -92,12 +94,12 @@ To add Caravel to an existing application, install only the [packages you need](
 
 ## Project status
 
-This source targets **`26.1.5-rc3`** for prerelease evaluation. The RC3 line includes [Fathom](https://github.com/Clinimatix/Caravel/blob/main/docs/FATHOM-TOOLS.md) commands for inspecting projects and a registry for tools an application can expose. The [changelog](https://github.com/Clinimatix/Caravel/blob/main/CHANGELOG.md) lists changes by release, including the account-recovery fix in `26.1.3-rc2`.
+This source targets **`26.1.6-qualification.42e6e86`**. Caravel includes [Fathom](https://github.com/Clinimatix/Caravel/blob/main/docs/FATHOM-TOOLS.md) commands for inspecting projects and a registry for tools an application can expose. The [changelog](https://github.com/Clinimatix/Caravel/blob/main/CHANGELOG.md) lists changes by release.
 
 - **Databases:** SQL Server, PostgreSQL, and SQLite are supported and tested. MariaDB is planned once a provider compatible with EF Core 10 is available. See [database providers](https://github.com/Clinimatix/Caravel/blob/main/docs/DATABASE-PROVIDERS.md).
 - **Integration limits:** the Identity starter provides password sign-in/sign-out and work-item forms; complete account/MFA screens and external identity need application integration. Azure credentials, provisioning, scanning and cloud retention require separate setup and qualification.
 - **Planned work:** see the [roadmap](https://github.com/Clinimatix/Caravel/blob/main/docs/ROADMAP.md) for features under consideration.
-- **Evaluating a prerelease:** pin the version and keep a rollback plan. See [versions and releases](https://github.com/Clinimatix/Caravel/blob/main/docs/RELEASE-POLICY.md) for compatibility and support.
+- Keep a rollback plan when changing versions. See [versions and releases](https://github.com/Clinimatix/Caravel/blob/main/docs/RELEASE-POLICY.md) for compatibility and support.
 
 ## License and stewardship
 

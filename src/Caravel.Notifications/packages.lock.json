@@ -159,7 +159,7 @@
       "Clinimatix.Caravel.Mail": {
         "type": "Project",
         "dependencies": {
-          "Clinimatix.Caravel.Queues": "[26.1.5-rc3, )",
+          "Clinimatix.Caravel.Queues": "[26.1.6-qualification.42e6e86, )",
           "MailKit": "[5.2.0, )",
           "System.Security.Cryptography.Pkcs": "[10.0.16, )"
         }

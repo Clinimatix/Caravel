@@ -75,6 +75,17 @@ try {
         foreach ($name in @('SourceApp', 'PackageApp', 'SourceApi', 'PackageApi')) {
             $project = Join-Path $run "$name/$name.csproj"
             Invoke-Checked dotnet @('restore', $project, '--configfile', $feed)
+            if ($name -eq 'PackageApi') {
+                $central = [xml](Get-Content -LiteralPath (Join-Path $root 'Directory.Packages.props') -Raw)
+                $expected = @($central.Project.ItemGroup.PackageVersion | Where-Object Include -CEQ 'Microsoft.AspNetCore.OpenApi')
+                $generated = [xml](Get-Content -LiteralPath $project -Raw)
+                $pins = @($generated.Project.ItemGroup.PackageReference | Where-Object Include -CEQ 'Microsoft.AspNetCore.OpenApi')
+                $assets = Get-Content -LiteralPath (Join-Path $run 'PackageApi/obj/project.assets.json') -Raw | ConvertFrom-Json
+                if ($expected.Count -ne 1 -or $pins.Count -ne 1 -or $pins[0].Version -cne $expected[0].Version -or
+                    $assets.libraries.PSObject.Properties.Name -cnotcontains "Microsoft.AspNetCore.OpenApi/$($expected[0].Version)") {
+                    throw 'Generated API starter must pin and resolve the central OpenAPI version.'
+                }
+            }
             Invoke-Checked dotnet @('build', $project, '--no-restore')
             $routes = (& $tool route:list --project $project --json) | ConvertFrom-Json
             if ($LASTEXITCODE -ne 0 -or -not ($routes | Where-Object { $_.name -eq 'hello' -and $_.path -eq '/hello' })) {
