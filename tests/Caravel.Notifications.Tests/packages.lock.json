@@ -41,11 +41,6 @@
         "resolved": "4.0.1",
         "contentHash": "8CoAaZkniVekR1ycJyxn+hOz+6ZQCDPcoIsIs6ujd4WyFcBMlxGNU15Qb8Uxd4iO4UmOuETb0M6vzBbwX/mfLA=="
       },
-      "BouncyCastle.Cryptography": {
-        "type": "Transitive",
-        "resolved": "2.7.0",
-        "contentHash": "U+12df8UEWHgBi04YVf/Lgi2dy3SItlIYvHjjEVa/BngCQIzDCDRBk50DDByCfDvSbe5pRNFr3b7UrVK2kMcLw=="
-      },
       "Microsoft.CodeCoverage": {
         "type": "Transitive",
         "resolved": "18.11.0",
@@ -98,14 +93,10 @@
           "Microsoft.TestPlatform.ObjectModel": "18.11.0"
         }
       },
-      "MimeKit": {
+      "MimeKit.Core": {
         "type": "Transitive",
-        "resolved": "4.18.2",
-        "contentHash": "aYnwCCq+ZgQIsnHSJd3TMeGqf/Rz/9jYEItXpOoG3E2REOCZtLishwBSDFl2wQ/W2SB5wBsvE38DgHZ0IEyz4Q==",
-        "dependencies": {
-          "BouncyCastle.Cryptography": "2.7.0",
-          "System.Security.Cryptography.Pkcs": "10.0.13"
-        }
+        "resolved": "5.2.1",
+        "contentHash": "iMtY/O8Y68iLcd7zLmdMDyB/KVzzBpqbkWR9n65j5SykDRZG5zGt+iHDREuIw4wjLgGDauA1N3n9WDN23rlVVQ=="
       },
       "SQLitePCLRaw.bundle_e_sqlite3": {
         "type": "Transitive",
@@ -177,15 +168,15 @@
       "Clinimatix.Caravel.Mail": {
         "type": "Project",
         "dependencies": {
-          "Clinimatix.Caravel.Queues": "[26.1.5-rc3, )",
-          "MailKit": "[4.18.2, )",
-          "System.Security.Cryptography.Pkcs": "[10.0.15, )"
+          "Clinimatix.Caravel.Queues": "[26.1.6, )",
+          "MailKit": "[5.2.1, )",
+          "System.Security.Cryptography.Pkcs": "[10.0.16, )"
         }
       },
       "Clinimatix.Caravel.Notifications": {
         "type": "Project",
         "dependencies": {
-          "Clinimatix.Caravel.Mail": "[26.1.5-rc3, )"
+          "Clinimatix.Caravel.Mail": "[26.1.6, )"
         }
       },
       "Clinimatix.Caravel.Queues": {
@@ -196,11 +187,11 @@
       },
       "MailKit": {
         "type": "CentralTransitive",
-        "requested": "[4.18.2, )",
-        "resolved": "4.18.2",
-        "contentHash": "ofqddpSbdrD00NqTD0ZyVfKvrl/ZZ70VFFEQ+DuR8r8CdbY3U02/sdb0CSQBNUqJifsXfVHIwRe1ToR2MvJJkw==",
+        "requested": "[5.2.1, )",
+        "resolved": "5.2.1",
+        "contentHash": "z9+SvfkJUUMVZLJNZAFcNX/LXmaVpTui96o0CqNS+4oIh+hU0jlZMqLxpMxoAwwcrYYA6iWZNAmY7ZcAHbY6bQ==",
         "dependencies": {
-          "MimeKit": "4.18.2"
+          "MimeKit.Core": "5.2.1"
         }
       },
       "Microsoft.EntityFrameworkCore": {
@@ -224,9 +215,9 @@
       },
       "System.Security.Cryptography.Pkcs": {
         "type": "CentralTransitive",
-        "requested": "[10.0.15, )",
-        "resolved": "10.0.15",
-        "contentHash": "4jEv/lXDuQkh60lPU3hlwASErXdv1ZMKmsxVuBfZWiVKT5Q2QGo58kTa6rN519+PU+m4Hsj1m3yT8fN+Xw0XZw=="
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "gRnExUQuTqqhqKjmluyrH+oALicoAA+2wXWgT4zEIwOdLkNdcZwnUh4nEjyNh1HjhFEQLDwA2fCibQaNbMPKag=="
       }
     }
   }
