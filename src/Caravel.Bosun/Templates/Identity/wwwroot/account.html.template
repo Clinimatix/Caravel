@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Account</title>
+<body data-example="{{EXAMPLE}}">
+<main>
+  <h1>Manage your account</h1>
+  <form id="login" method="post">
+    <label>Email <input name="userName" type="email" autocomplete="username" required></label>
+    <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+    <button>Sign in</button>
+  </form>
+  <form id="forgot" method="post">
+    <label>Recovery email <input name="email" type="email" required></label>
+    <button>Request password reset</button>
+  </form>
+  <form id="reset" method="post" hidden>
+    <label>New password <input name="newPassword" type="password" autocomplete="new-password" required></label>
+    <button>Reset password</button>
+  </form>
+  <section id="member" hidden>
+    <a href="/work-items">Work items</a>
+    <form id="rename" method="post" hidden>
+      <label>Workspace <select name="workspace"></select></label>
+      <label>New name <input name="name" maxlength="100" required></label>
+      <button>Rename</button>
+    </form>
+    <form id="logout" method="post"><button>Sign out</button></form>
+  </section>
+  <p role="status"></p>
+</main>
+<script src="/account.js"></script>
+</body>
+</html>

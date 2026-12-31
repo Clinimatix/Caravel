@@ -167,6 +167,8 @@ public sealed class BosunTests
                 Assert.Equal((string?)central.Attribute("Version"), packagePins[id]);
             }
             Assert.True(File.Exists(Path.Combine(target, "SessionEndpoints.cs")));
+            foreach (var asset in new[] { "AccountJourney.cs", "JourneyTest.cs", "journey.cjs", "wwwroot/account.html", "wwwroot/account.js" })
+                Assert.True(File.Exists(Path.Combine(target, asset)), asset);
             Assert.True(File.Exists(Path.Combine(target, "WorkItemEndpoints.cs")));
             Assert.True(File.Exists(Path.Combine(target, "wwwroot", "work-items.js")));
             Assert.True(File.Exists(Path.Combine(target, ".config", "dotnet-tools.json")));

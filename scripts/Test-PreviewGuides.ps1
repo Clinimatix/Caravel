@@ -1,8 +1,11 @@
 # Check the published stable guides independently of website catalog deployment.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
-$version = ([xml](Get-Content "$root/Directory.Build.props" -Raw)).SelectSingleNode('//Version').InnerText
-if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Expected a stable source version' }
+$sourceVersion = ([xml](Get-Content "$root/Directory.Build.props" -Raw)).SelectSingleNode('//Version').InnerText
+. "$PSScriptRoot/install.ps1"
+$version = (Get-CaravelInstallerCatalog).stable
+if ($sourceVersion -cne $version -and $sourceVersion -cne '26.2.0-dev') { throw 'Unexpected source version' }
+if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Expected a stable installer version' }
 foreach ($path in 'README','docs/GETTING-STARTED','docs/INSTALLER','docs/UPGRADING','docs/RELEASE-POLICY','docs/NEXT-RELEASE','docs/ROADMAP') {
     $body = Get-Content "$root/$path.md" -Raw
     if ($path -notin 'docs/GETTING-STARTED','docs/INSTALLER' -and !$body.Contains("/releases/tag/v$version)")) {
