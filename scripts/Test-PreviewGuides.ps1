@@ -1,20 +1,27 @@
-# Run after updating the prerelease catalog and publishing the matching guides.
+# Check the published stable guides independently of website catalog deployment.
 $ErrorActionPreference = 'Stop'
-. "$PSScriptRoot/install.ps1"
-$preview = (Get-CaravelInstallerCatalog).prerelease
-if (!$preview) { throw 'Missing prerelease default' }
-$floor = $preview.Split('-')[0]
-foreach ($guide in 'NEXT-RELEASE','ROADMAP','RELEASE-POLICY','UPGRADING') {
-    $body = Get-Content "$PSScriptRoot/../docs/$guide.md" -Raw
-    if (!$body.Contains("/releases/tag/v$preview)")) { throw "$guide needs the $preview release link" }
-    if ($guide -ne 'UPGRADING' -and $body -notmatch "(?:floor are|minimum )[^\r\n]*?(?<![.\d])$([regex]::Escape($floor))(?![-\d]|\.\d)") {
-        throw "$guide needs the stable floor $floor"
+$root = Split-Path $PSScriptRoot
+$version = ([xml](Get-Content "$root/Directory.Build.props" -Raw)).SelectSingleNode('//Version').InnerText
+if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Expected a stable source version' }
+foreach ($path in 'README','docs/GETTING-STARTED','docs/INSTALLER','docs/UPGRADING','docs/RELEASE-POLICY','docs/NEXT-RELEASE','docs/ROADMAP') {
+    $body = Get-Content "$root/$path.md" -Raw
+    if ($path -notin 'docs/GETTING-STARTED','docs/INSTALLER' -and !$body.Contains("/releases/tag/v$version)")) {
+        throw "$path needs the $version release link"
     }
-    if ($guide -in 'UPGRADING','RELEASE-POLICY') {
-        $pins = [regex]::Matches($body, '--version ([-.\w]+)')
-        if (!$pins.Count) { throw "$guide lacks version pins" }
-        foreach ($pin in $pins) {
-            if ($pin.Groups[1].Value -ne $preview) { throw "$guide has an unexpected pin $pin" }
-        }
+    if ($path -in 'docs/NEXT-RELEASE','docs/ROADMAP') { continue }
+    $pins = [regex]::Matches($body, '--version ([-.\d][-.\w]*)')
+    if (!$pins.Count) { throw "$path lacks version pins" }
+    foreach ($pin in $pins) {
+        if ($pin.Groups[1].Value -ne $version) { throw "$path has an unexpected pin $pin" }
+    }
+}
+$installer = Get-Content "$root/docs/INSTALLER.md" -Raw
+$digest = (Get-FileHash "$PSScriptRoot/install.ps1" -Algorithm SHA256).Hash.ToLowerInvariant()
+if (!$installer.Contains($digest)) { throw 'Check installer digest against repository bytes' }
+$policy = Get-Content "$root/docs/RELEASE-POLICY.md" -Raw
+$security = Get-Content "$root/SECURITY.md" -Raw
+foreach ($line in '26.1 stable','26.1 RC2','26.1 RC3') {
+    if (!$policy.Contains($line) -or !$security.Contains("| $line | .NET 10 |")) {
+        throw "Missing support guidance for $line"
     }
 }

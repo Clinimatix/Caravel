@@ -39,7 +39,7 @@ New packages are added when there's real integration work to do. Caching, for ex
 
 ## Where things stand
 
-The current prerelease is [**26.1.5-rc3**](https://github.com/Clinimatix/Caravel/releases/tag/v26.1.5-rc3). Pin this version for Bosun and application packages. [GitHub releases](https://github.com/Clinimatix/Caravel/releases) and [NuGet](https://www.nuget.org/profiles/Clinimatix) are the canonical distribution locations. Broader development is organized into architecture milestones:
+Use [26.1.6](https://github.com/Clinimatix/Caravel/releases/tag/v26.1.6) for stable applications. Caravel supports 26.1 stable, 26.1 RC2 and 26.1 RC3 on .NET 10. Both preview lines continue to receive compatible maintenance and security fixes. We will announce any retirement separately.
 
 | Milestone | Focus | Status |
 | --- | --- | --- |
@@ -53,7 +53,7 @@ Architecture milestones (M0-M4) are separate from release version suffixes: `26.
 
 ### Available today
 
-These capabilities form the existing 26.1 application foundation. The model-free agent development foundation is also required for first stable. Other staged work listed below can arrive in subsequent release families.
+These capabilities form the existing 26.1 application foundation. The model-free agent development foundation shipped with 26.1.6. Other staged work listed below can arrive in subsequent release families.
 
 - Routing, configuration, service providers, validation defaults and route inspection
 - Clarion with SQL Server, PostgreSQL and SQLite
@@ -88,13 +88,11 @@ See the [RC3 scope and first stable release criteria](NEXT-RELEASE.md) for packa
 - **Databases:** MariaDB/MySQL, once an EF Core 10–compatible provider is available (see [database providers](DATABASE-PROVIDERS.md))
 - **Caravel Fathom:** opt-in network MCP and application-driven model workflows build on the published in-process foundation
 
-### Toward stable 26.1
+### Stable 26.1
 
 Release qualification covers the exact release commit, supported platforms and database/provider paths. Deployment and application-specific verification remain separate; see [versions and releases](RELEASE-POLICY.md).
 
-Work toward stable 26.1 includes the required [minimum AI capability gate](NEXT-RELEASE.md#minimum-ai-capability-gate-for-first-stable), integration feedback, fixes, documentation and upgrade validation. RCs remain public previews, not stable releases or a compatibility commitment. See the [release policy](RELEASE-POLICY.md) and [changelog](../CHANGELOG.md) for status and changes.
-
-The minimum version for first stable is currently `26.1.5`. A higher published patch would raise that floor. See the [release policy](RELEASE-POLICY.md) for version ordering and compatibility.
+See the [release policy](RELEASE-POLICY.md) and [changelog](../CHANGELOG.md) for compatibility and changes.
 
 ## Non-goals
 
