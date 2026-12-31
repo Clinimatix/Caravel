@@ -23,6 +23,7 @@
     <PathMap Condition="'$(Configuration)' == 'Release' and '$(PathMap)' == ''">$(MSBuildThisFileDirectory)=/_/</PathMap>
   </PropertyGroup>
   <ItemGroup Condition="Exists('$(MSBuildThisFileDirectory)README.md')">
-    <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="/" Visible="false" />
+    <None Condition="'$(Version)' != '26.2.0-dev'" Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="/" Visible="false" />
+    <None Condition="'$(Version)' == '26.2.0-dev'" Include="$(MSBuildThisFileDirectory)docs/development/README.md" Pack="true" PackagePath="/" Visible="false" />
   </ItemGroup>
 </Project>
