@@ -40,13 +40,13 @@ internal static class IdentityStarter
               <ItemGroup>
                 {{string.Join("\n    ", references)}}
                 <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.16" />
-                <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.15" />
-                <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.15" />
+                <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.16" />
+                <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.16" />
                 <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
                 <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.8" />
                 <PackageReference Include="Azure.Core" Version="1.65.1" />
                 <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
-                <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15" PrivateAssets="all" />
+                <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16" PrivateAssets="all" />
               </ItemGroup>
             </Project>
             """);
