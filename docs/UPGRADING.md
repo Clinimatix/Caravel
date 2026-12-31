@@ -1,21 +1,31 @@
-# Upgrading to 26.1.5-rc3
+# Upgrading to 26.1.6
 
-Use the [published RC3 release](https://github.com/Clinimatix/Caravel/releases/tag/v26.1.5-rc3) to upgrade an existing .NET 10 application. Compare your Identity, Clarion and queue schemas with the target version and test migrations on a copy of your database. Applications coming from RC1 can also adopt the Identity starter and optional Azure Blob storage introduced in RC2. Review your application's policies, migrations and transport configuration before using those additions.
+Use [26.1.6](https://github.com/Clinimatix/Caravel/releases/tag/v26.1.6) on .NET 10 from [NuGet](https://www.nuget.org/profiles/Clinimatix) or the [release ZIP](RELEASE-POLICY.md#using-a-release-zip).
 
-Use a configured feed containing `26.1.5-rc3`. The packages are available from [NuGet](https://www.nuget.org/profiles/Clinimatix) or the [GitHub release ZIP](RELEASE-POLICY.md#using-a-release-zip). The [26.1.3-rc2 upgrade guide](https://github.com/Clinimatix/Caravel/blob/v26.1.3-rc2/docs/UPGRADING.md) retains instructions for that historical target.
+## Moving from RC2 or RC3 to 26.1.6
+
+Save your deployed build, Bosun version, package references, central pins and lock files. Back up application data and rehearse migrations on a database copy. If you are staying on RC2 or RC3, keep the matching [RC2](https://github.com/Clinimatix/Caravel/releases/tag/v26.1.5-rc2) or [RC3](https://github.com/Clinimatix/Caravel/releases/tag/v26.1.5-rc3) pins.
+
+Before restoring, set every direct `Clinimatix.Caravel.*` reference to `26.1.6`. Check each project and `Directory.Packages.props`. Updating Bosun alone leaves existing apps and generated code as they were.
+
+- If you only use Caravel's `IMailSender.SendAsync`, keep that call. Remove unused MailKit and MimeKit 4.x references and central pins. A direct MailKit 4 pin can force a downgrade. Full MimeKit 4 alongside MimeKit.Core 5 can cause duplicate `MimeMessage` definitions.
+- For direct SMTP, reference MailKit 5.2.1. For a `MimeKit.MimeMessage` named `message`, send with `await client.SendAsync(new MailKit.SendRequest(message), cancellationToken);`.
+- MailKit brings in MimeKit.Core. For full MIME cryptography, explicitly reference MimeKit 5.2.1. Declare BouncyCastle directly if your code uses it. Align direct `System.Security.Cryptography.Pkcs` pins with 10.0.16 on .NET 10, including in previously generated Identity projects.
+
+See [Moving from MailKit 4 to 5](MAIL.md#moving-from-mailkit-4-to-5) for the complete migration.
 
 ## Update package pins and locks
 
 Keep all first-party `Clinimatix.Caravel.*` package references on the same exact version. Update every reference you use, including central package versions in `Directory.Packages.props` if applicable. For example:
 
 ```powershell
-dotnet add package Clinimatix.Caravel.AspNetCore --version 26.1.5-rc3
-dotnet add package Clinimatix.Caravel.Auth --version 26.1.5-rc3
-dotnet add package Clinimatix.Caravel.Queues --version 26.1.5-rc3
-dotnet tool update --global Clinimatix.Caravel.Bosun --version 26.1.5-rc3
+dotnet add package Clinimatix.Caravel.AspNetCore --version 26.1.6 --no-restore
+dotnet add package Clinimatix.Caravel.Auth --version 26.1.6 --no-restore
+dotnet add package Clinimatix.Caravel.Queues --version 26.1.6 --no-restore
+dotnet tool update --global Clinimatix.Caravel.Bosun --version 26.1.6
 ```
 
-For a manifest-managed Bosun tool, use `dotnet tool update Clinimatix.Caravel.Bosun --version 26.1.5-rc3` in its manifest directory. Update only tools and packages your application uses. Caravel namespaces and the `caravel` command stay the same.
+For a manifest-managed Bosun tool, use `dotnet tool update Clinimatix.Caravel.Bosun --version 26.1.6` in its manifest directory. Update only tools and packages your application uses. Caravel namespaces and the `caravel` command stay the same.
 
 Regenerate dependency locks deliberately, inspect the changes and commit them alongside version pins:
 
@@ -25,11 +35,11 @@ dotnet restore --locked-mode
 dotnet build --no-restore
 ```
 
-Run your application's tests and verify sign-in, command retries and worker recovery with disposable data. Keep the previous package pins, locks and application revision for rollback. Rolling back package versions does not roll back application data or migrations.
+Confirm that the global command `caravel --version` or the local command `dotnet tool run caravel -- --version` reports `26.1.6`. Test SMTP and queue delivery. Run your application's tests and verify sign-in, command retries and worker recovery with disposable data. Keep the previous package pins, locks and application revision for rollback. Rolling back package versions does not roll back application data or migrations.
 
 ## Existing applications and schemas
 
-Updating RC1 packages does **not** require a mandatory migration of existing Identity or queue tables. The new workspace, work-item, attributed-history and receipt models are application-owned examples; they are not automatically installed by upgrading a library.
+For upgrades from RC1, compare the Identity and queue tables with your target schemas before deployment. The new workspace, work-item, attributed-history and receipt models are application-owned examples; they are not automatically installed by upgrading a library.
 
 The repository's `samples/Caravel.Identity` adds the explicit `20261003051001_AddWorkItems` migration to `IdentityContext`. If you run that updated sample against an existing sample database, inspect the additive migration and apply it deliberately using the [backend setup commands](BACKEND-SAMPLE.md#prepare-the-two-database-contexts). Keep its existing migration history. Adapted applications should define and review their own native migrations, including the outbox model if adopting transactional notices. Runtime startup never migrates a database.
 
@@ -52,7 +62,7 @@ The small browser UI supports password sign-in/sign-out and work items. Registra
 ## Opt into Azure Blob storage
 
 ```powershell
-dotnet add package Clinimatix.Caravel.Storage.Azure --version 26.1.5-rc3
+dotnet add package Clinimatix.Caravel.Storage.Azure --version 26.1.6
 ```
 
 The new package is optional. Core, Bosun and local storage remain independent of Azure. Supply your own `BlobContainerClient` for an existing container; registration never provisions resources or discovers credentials.

@@ -2,11 +2,11 @@
 
 Follow the [quick start](../README.md#quick-start) to install the CLI, create a Razor app and check its first route. This guide explains how to choose a starter, register services and map endpoints.
 
-For a standalone install, use the [repository installer](../scripts/install.ps1) with `-Channel prerelease`. The [website installer](https://caravel.clinimatix.com/install.ps1) may still select an older preview. Check `caravel --version` against your package pins before creating a project.
+Install stable Bosun with `dotnet tool install --global Clinimatix.Caravel.Bosun --version 26.1.6`. Check `caravel --version` before creating a project. The website installer has a separate catalog. Check that it lists your exact version before using it. The prerelease channel selects a preview. See [PowerShell installation](INSTALLER.md) for verification steps.
 
 ## Creating and running an app
 
-Use the Bosun version in the quick start. Run them from the directory where you want to create the app. Each `caravel new` command creates a new project directory. Choose the starter that matches your application.
+Use the Bosun version in the quick start. Run these commands from the directory where you want to create the app. Each `caravel new` command creates a new project directory. Choose the starter that matches your application.
 
 | Command | What it does |
 | --- | --- |

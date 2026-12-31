@@ -1,33 +1,33 @@
 # Install Bosun with PowerShell
 
-The standalone PowerShell 7 installer for Bosun is available at
-`https://caravel.clinimatix.com/install.ps1`. Use it to install the `caravel` command for a specific release. For application libraries, follow the [NuGet instructions](RELEASE-POLICY.md#using-prerelease-packages).
+For stable Bosun, run `dotnet tool install --global Clinimatix.Caravel.Bosun --version 26.1.6` and check `caravel --version`. See [NuGet instructions](RELEASE-POLICY.md#installing-stable-packages). The website installer has a separate catalog. Check that it lists your exact version before using it. The prerelease channel selects a preview.
 
-Inspect the [installer source](../scripts/install.ps1) and verify the digest below before
+Inspect the [installer source](../scripts/install.ps1) and verify the digest for your chosen revision before
 executing it. Existing applications need their own dependency, recovery-handler and
 deployed-runtime updates; see [security maintenance](DEPENDENCY-MAINTENANCE.md).
 
-## Choose and inspect
+## Choose and inspect the installer
 
-Use PowerShell 7 and a patched .NET 10 SDK. Run `dotnet --version` in the installer directory to check the selected SDK. For the 10.0.4xx band, use 10.0.405 or a later servicing patch.
+From the repository root, use PowerShell 7 and a patched .NET 10 SDK. Run `dotnet --version` in the installer directory to check the selected SDK. For the 10.0.4xx band, use 10.0.405 or a later servicing patch.
 Follow the [serviced runtime policy](DEPENDENCY-MAINTENANCE.md) for security updates. Run as
 your ordinary user. The installer never elevates, changes execution policy, installs an SDK,
 changes PATH or changes persistent NuGet configuration. If your policy blocks scripts,
 follow your organization's approved signing/execution process; do not bypass it.
 
-Download the script and compare its SHA-256 to the digest in the
-reviewed website source/release record **before executing it**. A checksum downloaded from
+For the repository installer that introduced 26.1.6, verify SHA-256
+`5afa96648bd82b198a412bf1e11c7bd8525bc6024533236617cf71923135f26d`
+**before executing it**. If the digest differs, stop and check the reviewed source for that revision. A checksum downloaded from
 the same endpoint alone provides no independent authenticity assurance.
 
 ```powershell
-Invoke-WebRequest https://caravel.clinimatix.com/install.ps1 -OutFile ./caravel-install.ps1
+Copy-Item ./scripts/install.ps1 ./caravel-install.ps1
 Get-FileHash ./caravel-install.ps1 -Algorithm SHA256
 Get-Content ./caravel-install.ps1
 # After verifying the digest and inspecting the script:
-./caravel-install.ps1 -Channel prerelease
+./caravel-install.ps1 -Channel stable
 ```
 
-To select a specific version, run the verified script with `-Version`:
+To select a specific preview, run the verified script with `-Version`:
 
 ```powershell
 ./caravel-install.ps1 -Version 26.1.5-rc3
@@ -47,30 +47,16 @@ DTDs and match the pinned identity and source. Offline fixtures cover these reje
 boundaries and transport retry orchestration with a fake HTTP boundary, without executing
 package payloads.
 
-Once this exact script is published and its digest confirmed against reviewed source, the
-download, verification and invocation can also be written as one line:
-
-```powershell
-$p = Join-Path ([IO.Path]::GetTempPath()) (([guid]::NewGuid().ToString('N')) + '.ps1'); Invoke-WebRequest https://caravel.clinimatix.com/install.ps1 -OutFile $p; if ((Get-FileHash $p -Algorithm SHA256).Hash -ne '9b1b1d561181888435f1064c59b9264437d325f6001c1597575ff36726e88647') { throw 'Installer checksum mismatch' }; & $p -Channel prerelease
-```
-
-An endpoint update deliberately causes an older digest-pinned command to fail. Review the
-new script/digest rather than removing the verification. Keep or remove the downloaded
-file according to your normal review workflow.
-
 ## Channels and repeated calls
 
-The default `-Channel stable` selects the catalog's reviewed stable release. No stable
-release is cataloged yet, so it stops with guidance instead of silently installing an RC.
-`-Channel prerelease` currently selects `26.1.5-rc3`. `-Version` overrides the channel and
-must match an exact catalog entry. Use `-Version 26.1.5-rc2` for the serviced RC2 line. Earlier catalog entries remain available for rollback. Unsupported versions fail before download.
+The repository script defaults to stable 26.1.6. Use `-Channel prerelease` for 26.1.5-rc3 or `-Version 26.1.5-rc2` for RC2. Use `./caravel-install.ps1 -Version 26.1.6` for an exact stable pin. Use `-Version` only for an exact entry in the verified script.
 
 The default destination is `$HOME/.caravel/tools/<version>`; `-InstallRoot <directory>`
 selects another writable root. Invoke the printed full path, for example:
 
 ```powershell
-& "$HOME/.caravel/tools/26.1.5-rc3/caravel" version
-& "$HOME/.caravel/tools/26.1.5-rc3/caravel" new MyApp
+& "$HOME/.caravel/tools/26.1.6/caravel" version
+& "$HOME/.caravel/tools/26.1.6/caravel" new MyApp
 ```
 
 Earlier version directories remain available for rollback. Repeating the same version

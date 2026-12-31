@@ -1,11 +1,16 @@
 # Changelog
 
+## 26.1.6
+
+- The 26.1 stable compatibility commitment covers documented APIs, Bosun commands, compatible schemas and the .NET 10 minimum. RC2 and RC3 retain their own maintenance lines.
+- Caravel Mail moves to MailKit 5.2.1. Applications using MailKit or MimeKit 4 directly need to review package pins and send calls before restore. See [Moving from MailKit 4 to 5](docs/MAIL.md#moving-from-mailkit-4-to-5).
+
 ## 26.1.5-rc3
 
 - Update Windows authentication to Negotiate 10.0.16 and mail delivery to MailKit 4.18.2. Applications with direct dependency pins should align them before restoring their locks.
 - Bosun waits for watcher descendants during development shutdown on Windows, Linux and macOS.
 
-## Installer catalog
+## 26.1.5 preview installer catalog
 
 - Use `-Version 26.1.5-rc2` to install the serviced RC2 release. The prerelease channel selects 26.1.5-rc3.
 

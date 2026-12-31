@@ -29,7 +29,9 @@ function MustFail([scriptblock]$Action, [string]$Message) {
 }
 # Check the published catalog before replacing it with synthetic fixture data.
 $publishedCatalog = Get-CaravelInstallerCatalog
-Assert ($null -eq $publishedCatalog.stable) 'Stable channel must remain unavailable until a stable release is reviewed'
+Assert ($publishedCatalog.stable -ceq '26.1.6') 'Unexpected stable version'
+Assert ($publishedCatalog.releases['26.1.6'].sha256 -ceq '8558808b7f92a23f18cd8cb7ed8ada7621427df153faaa4135ab194758c71908') 'Unexpected stable archive'
+Assert ($publishedCatalog.releases['26.1.6'].commit -ceq '30fde3189f3ab015736303a74e43631c78af08e4') 'Unexpected stable source'
 Assert ($publishedCatalog.releases.ContainsKey($publishedCatalog.prerelease)) 'Prerelease channel is not cataloged'
 Assert ($publishedCatalog.prerelease -ceq '26.1.5-rc3') 'Prerelease channel did not advance to the reviewed release candidate'
 $currentrc3 = $publishedCatalog.releases['26.1.5-rc3']

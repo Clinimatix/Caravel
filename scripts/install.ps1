@@ -9,9 +9,13 @@ param(
 # Dot-source to inspect/test functions without installing. The published script is standalone.
 function Get-CaravelInstallerCatalog {
     @{
-        stable = $null
+        stable = '26.1.6'
         prerelease = '26.1.5-rc3'
         releases = @{
+            '26.1.6' = @{
+                sha256 = '8558808b7f92a23f18cd8cb7ed8ada7621427df153faaa4135ab194758c71908'
+                commit = '30fde3189f3ab015736303a74e43631c78af08e4'
+            }
             '26.1.5-rc3' = @{
                 sha256 = '88f0e6bed919ed40c20d28aa1939dce3bb18693c1542eec78a354f66057cb967'
                 commit = '943541ccb6b2b95c158bdb0074c3bfc634722f5e'

@@ -1,11 +1,10 @@
-# Published RC3 and first stable release
+# Stable 26.1 and release history
 
-[26.1.5-rc3](https://github.com/Clinimatix/Caravel/releases/tag/v26.1.5-rc3) is published.
-The minimum first-stable version is **26.1.5**. Before release, check the highest published
-26.1 patch and carry any higher numeric floor into subsequent releases. Never replace
-published packages or move tags. See [release policy](RELEASE-POLICY.md).
+[26.1.6](https://github.com/Clinimatix/Caravel/releases/tag/v26.1.6) is the first stable release. Caravel supports 26.1 stable, 26.1 RC2 and 26.1 RC3 on .NET 10. Both preview lines continue to receive compatible maintenance and security fixes. We will announce any retirement separately.
 
-After each preview publication, run `pwsh -File scripts/Test-PreviewGuides.ps1` from the repository root. Confirm both release tags on GitHub and check the package pins on NuGet.
+After publication, run `pwsh -File scripts/Test-PreviewGuides.ps1` and verify release links and package versions on GitHub and NuGet.
+
+The following sections preserve the original RC3 scope and first stable acceptance criteria.
 
 ## Bounded RC3 scope
 

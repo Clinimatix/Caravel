@@ -19,15 +19,16 @@ Keep the details private, including any fix that would reveal them, until a main
 
 ## What to expect
 
-Caravel is prerelease software, and milestone builds and release candidates are meant for evaluation. There's no guaranteed response time. Maintainers assess severity, exposure and affected supported lines. Security fixes ship with regression coverage in a new immutable patch version on the affected supported line, subject to the [release gates](docs/RELEASE-POLICY.md). Compatible corrections to RC2 retain its suffix, for example `26.1.0-rc2` to `26.1.1-rc2`; they do not require a new candidate scope.
+RC2 and RC3 are evaluation releases. The stable compatibility commitment covers the documented 26.1 stable API. We assess each report for severity and exposure on every affected supported line. We do not guarantee a response time.
 
-Where an older stable family is explicitly supported, assess a compatible backport that preserves its documented API and minimum .NET baseline. Do not replace existing packages, move tags or raise a supported family's platform minimum to obtain a dependency fix. Earlier candidate scopes and milestones are not patched by default; upgrade to the current supported line. See [dependency maintenance](docs/DEPENDENCY-MAINTENANCE.md) for review of package advisories and vendor fixes.
+Each compatible fix requires regression tests and release qualification on its own line. We issue a new patch, keeping the RC suffix for preview fixes and the .NET 10 minimum for all three lines. Published packages and tags are immutable. See [release policy](docs/RELEASE-POLICY.md) and [dependency maintenance](docs/DEPENDENCY-MAINTENANCE.md).
 
 ## Supported versions
 
-| Version | Supported |
-| --- | --- |
-| Current milestone or release-candidate line, including its maintenance patches | Yes |
-| Earlier candidate scopes and milestones | No, unless maintainers explicitly announce support |
-| Stable families explicitly listed as supported by maintainers | Yes, within their stated support period |
-| Other versions | No |
+| Supported line | Platform | Servicing |
+| --- | --- | --- |
+| 26.1 stable | .NET 10 | Compatible stable patches |
+| 26.1 RC2 | .NET 10 | Patches ending in `-rc2` |
+| 26.1 RC3 | .NET 10 | Patches ending in `-rc3` |
+
+These are the only supported lines. Use the latest patch on your line. We will announce any retirement separately.
