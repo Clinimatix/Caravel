@@ -1,0 +1,120 @@
+#if ACCOUNT_JOURNEY_TEST
+using System.Diagnostics;
+using System.Security.Claims;
+using Caravel.Mail;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+
+namespace Caravel.IdentitySample;
+
+internal static class JourneyTest
+{
+    private sealed record Invitation(Guid Workspace, string Recipient, DateTimeOffset Expires, bool Revoked);
+
+    internal static async Task Run(WebApplication app, string provider)
+    {
+        if (!app.Environment.IsDevelopment() || provider != "sqlite" ||
+            !app.Configuration.GetValue<bool>("Caravel:WorkspaceExample"))
+            throw new InvalidOperationException("Use Development and a disposable SQLite database with WorkspaceExample enabled.");
+
+        await using var scope = app.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<IdentityContext>();
+        if (app.Configuration.GetValue<bool>("Readback"))
+        {
+            var persisted = await db.Set<Workspace>().AsNoTracking().SingleAsync(w => w.Name == "Harbor");
+            if (!await db.Set<WorkspaceMember>().AnyAsync(m => m.WorkspaceId == persisted.Id && !m.CanComplete))
+                throw new InvalidOperationException("Missing updated membership.");
+            Console.WriteLine("Restart readback passed: Harbor.");
+            return;
+        }
+        if (File.Exists(db.Database.GetDbConnection().DataSource)) throw new InvalidOperationException("Use a new file.");
+        await db.Database.MigrateAsync();
+        const string email = "editor@example.invalid";
+        var user = new IdentityUser { Email = email, UserName = email, EmailConfirmed = true };
+        var users = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
+        var password = Guid.NewGuid().ToString("N") + "aA1!";
+        if (!(await users.CreateAsync(user, password)).Succeeded) throw new InvalidOperationException("Seed failed.");
+        var a = new Workspace { Id = Guid.NewGuid(), Name = "Marina" };
+        var b = new Workspace { Id = Guid.NewGuid(), Name = "Private" };
+        var member = new WorkspaceMember { WorkspaceId = a.Id, UserId = user.Id, Active = true, CanComplete = true };
+        var control = new Workspace { Id = Guid.NewGuid(), Name = "Trial" };
+        db.AddRange(a, b, control, member);
+        await db.SaveChangesAsync();
+
+        // Synthetic state exists only in this disposable test host.
+        var now = DateTimeOffset.UtcNow;
+        var expired = Guid.NewGuid();
+        var revoked = Guid.NewGuid();
+        var valid = Guid.NewGuid();
+        var invitations = new Dictionary<Guid, Invitation>
+        {
+            [expired] = new(b.Id, user.Id, now.AddHours(-1), false),
+            [revoked] = new(b.Id, user.Id, now.AddHours(1), true),
+            [valid] = new(control.Id, user.Id, now.AddHours(1), false)
+        };
+        app.MapPost("/test/invitations/{key:guid}", async Task<IResult> (Guid key, ClaimsPrincipal principal,
+            IdentityContext store, CancellationToken ct) =>
+        {
+            if (!invitations.TryGetValue(key, out var invite)) return Results.NotFound();
+            if (principal.FindFirstValue(ClaimTypes.NameIdentifier) != invite.Recipient ||
+                invite.Revoked || invite.Expires <= DateTimeOffset.UtcNow)
+                return Results.StatusCode(StatusCodes.Status403Forbidden);
+
+            await using var transaction = await store.Database.BeginTransactionAsync(ct);
+            var members = store.Set<WorkspaceMember>();
+            if (!await members.AnyAsync(m => m.WorkspaceId == invite.Workspace && m.UserId == invite.Recipient, ct))
+            {
+                members.Add(new WorkspaceMember { WorkspaceId = invite.Workspace, UserId = invite.Recipient, Active = true });
+                await store.SaveChangesAsync(ct);
+            }
+            await transaction.CommitAsync(ct);
+            return Results.NoContent();
+        }).RequireAuthorization().AddEndpointFilter<RequireAntiforgery>();
+
+        await app.StartAsync();
+        try
+        {
+            var origin = app.Urls.Single();
+            if (!new Uri(origin).IsLoopback || !origin.StartsWith("https://")) throw new InvalidOperationException();
+            using var browser = Process.Start(new ProcessStartInfo("node", "journey.cjs")
+                { UseShellExecute = false, RedirectStandardInput = true, RedirectStandardOutput = true })!;
+            async Task Expect(string step)
+            {
+                if (await browser.StandardOutput.ReadLineAsync().WaitAsync(TimeSpan.FromSeconds(45)) != step)
+                    throw new InvalidOperationException("Browser check failed at " + step);
+                Console.WriteLine("Passed " + step);
+            }
+            await browser.StandardInput.WriteLineAsync(System.Text.Json.JsonSerializer.Serialize(
+                new { origin, email, password, actor = user.Id, a = a.Id, b = b.Id, trial = control.Id, expired, revoked, valid }));
+            await Expect("signed-out and requested recovery");
+            var message = app.Services.GetRequiredService<MailCapture>().Messages.Single();
+            var link = new Uri(message.TextBody!.Split(' ').Last());
+            if (link.Query.Length != 0 || link.Fragment.Length == 0 ||
+                link.GetLeftPart(UriPartial.Path) != "https://localhost:7246/account/reset-password")
+                throw new InvalidOperationException("Unexpected reset destination. Use the default test configuration.");
+            await browser.StandardInput.WriteLineAsync(link.AbsolutePath + link.Fragment);
+            await Expect("recovered and renamed");
+            foreach (var code in new[] { "expired", "revoked" })
+            {
+                await Expect(code);
+                var only = await db.Set<WorkspaceMember>().AsNoTracking().SingleAsync();
+                if (only.Id != member.Id || only.WorkspaceId != a.Id || only.UserId != user.Id || !only.Active || !only.CanComplete)
+                    throw new InvalidOperationException("Membership changed.");
+                await browser.StandardInput.WriteLineAsync("checked");
+            }
+            member.CanComplete = false;
+            await db.SaveChangesAsync();
+            await browser.StandardInput.WriteLineAsync("permission removed");
+            await Expect("same-session denial");
+            await Expect("permitted control");
+            var rows = await db.Set<WorkspaceMember>().AsNoTracking().ToListAsync();
+            if (rows.Count != 2 || !rows.All(m => m.UserId == user.Id && m.Active && !m.CanComplete) ||
+                !rows.Any(m => m.WorkspaceId == control.Id) || !rows.Any(m => m.WorkspaceId == a.Id))
+                throw new InvalidOperationException("Unexpected memberships after permitted control.");
+            await browser.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(15));
+            if (browser.ExitCode != 0) throw new InvalidOperationException("Browser failed.");
+        }
+        finally { await app.StopAsync(); }
+    }
+}
+#endif

@@ -1,0 +1,51 @@
+const params = new URLSearchParams(location.hash.slice(1) || location.search);
+history.replaceState(null, "", location.pathname);
+const statusLine = document.querySelector("[role=status]");
+const show = (id, visible) => document.getElementById(id).hidden = !visible;
+
+async function post(path, body) {
+    const csrf = await (await fetch("/auth/csrf")).json();
+    return fetch(path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", [csrf.headerName]: csrf.token },
+        body: JSON.stringify(body)
+    });
+}
+
+async function render() {
+    const reset = params.has("token") && params.has("email");
+    const member = !reset && (await fetch("/auth/me", { redirect: "manual" })).ok;
+    show("login", !member && !reset);
+    show("forgot", !member && !reset);
+    show("reset", reset);
+    show("member", member);
+    if (member && document.body.dataset.example === "true") {
+        const spaces = await (await fetch("/workspaces/")).json();
+        document.querySelector("select").replaceChildren(...spaces.map(w => new Option(w.name, w.id)));
+        show("rename", spaces.length > 0);
+    }
+}
+
+document.addEventListener("submit", async event => {
+    event.preventDefault();
+    const form = event.target;
+    const data = Object.fromEntries(new FormData(form));
+    const paths = { login: "/auth/login", logout: "/auth/logout", forgot: "/auth/forgot-password",
+        reset: "/auth/reset-password", rename: "/account/example/" + data.workspace + "/rename" };
+    if (form.id === "reset") Object.assign(data, { token: params.get("token"), email: params.get("email") });
+    try {
+        const result = await post(paths[form.id], data);
+        if (!result.ok) {
+            statusLine.textContent = result.status === 403 ? "Access denied." : "Request failed. Check your details and try again.";
+            return;
+        }
+        form.reset();
+        if (form.id === "reset") params.delete("token");
+        statusLine.textContent = form.id === "forgot" ? "If eligible, check your recovery email."
+            : form.id === "login" && result.status === 202 ? "A second factor is required." : "Done.";
+        await render();
+    } catch {
+        statusLine.textContent = "Unable to complete the request.";
+    }
+});
+render().catch(() => statusLine.textContent = "Unable to load your account.");

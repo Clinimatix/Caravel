@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased (26.2)
+
+- Generate editable sign-in and password recovery screens with `caravel new MyApp --stack identity`. The optional local walkthrough demonstrates a workspace rename, permission changes and invitation checks using synthetic accounts. Existing applications keep their current screens and authorization rules.
+
 ## 26.1.6
 
 - The 26.1 stable compatibility commitment covers documented APIs, Bosun commands, compatible schemas and the .NET 10 minimum. RC2 and RC3 retain their own maintenance lines.

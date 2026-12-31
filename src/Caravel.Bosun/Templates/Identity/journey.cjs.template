@@ -1,0 +1,80 @@
+const { chromium } = require("playwright");
+const assert = require("node:assert/strict");
+const input = require("node:readline").createInterface({ input: process.stdin });
+const lines = input[Symbol.asyncIterator]();
+const read = async () => (await lines.next()).value;
+
+async function run() {
+    const { origin, email, password, actor, a, b, trial, expired, revoked, valid } = JSON.parse(await read());
+    const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || "msedge" });
+    try {
+        const fresh = async () => {
+            const page = await browser.newPage({ ignoreHTTPSErrors: true });
+            page.setDefaultTimeout(10000);
+            await page.route("**/*", route => new URL(route.request().url()).origin === origin
+                ? route.continue() : route.abort());
+            await page.goto(origin + "/account");
+            return page;
+        };
+        let page = await fresh();
+        const heading = await page.locator("h1").innerText();
+        assert.equal(heading, process.env.ACCOUNT_HEADING || "Manage your account");
+        console.error("Rendered heading: " + heading);
+        async function login(value) {
+            await page.fill("[name=userName]", email);
+            await page.fill("[name=password]", value);
+            await page.click("#login button");
+            await page.waitForSelector("#rename");
+            assert.equal(await page.locator("select").inputValue(), a);
+            assert.equal(await page.locator("option").innerText(), "Marina");
+            assert.equal(await page.evaluate(async () => (await (await fetch("/auth/me")).json()).id), actor);
+        }
+        await login(password);
+        await page.click("#logout button");
+        await page.waitForSelector("#login");
+        await page.fill("#forgot input", email);
+        await page.click("#forgot button");
+        await page.getByText("If eligible, check your recovery email.").waitFor();
+        console.log("signed-out and requested recovery");
+        const next = require("node:crypto").randomUUID() + "Aa1!";
+        await page.goto(origin + (await read()));
+        await page.fill("#reset input", next);
+        await page.click("#reset button");
+        await page.waitForSelector("#login");
+        await page.context().close();
+        page = await fresh();
+        await login(next);
+        await page.fill("#rename input", "Harbor");
+        await page.click("#rename button");
+        await page.waitForFunction(() => document.querySelector("option")?.textContent === "Harbor");
+        console.log("recovered and renamed");
+        for (const [label, key] of Object.entries({ expired, revoked })) {
+            const results = await page.evaluate(async ({ key, b }) => [
+                (await post("/test/invitations/" + key, {})).status,
+                (await fetch("/workspaces/" + b + "/items")).status,
+                (await (await fetch("/workspaces/")).json()).map(w => w.id)
+            ], { key, b });
+            assert.deepEqual(results, [403, 403, [a]]);
+            console.log(label);
+            assert.equal(await read(), "checked");
+        }
+        assert.equal(await read(), "permission removed");
+        await page.fill("#rename input", "Forbidden");
+        await page.click("#rename button");
+        await page.getByText("Access denied.").waitFor();
+        await page.reload();
+        await page.waitForSelector("#rename");
+        assert.equal(await page.locator("option").innerText(), "Harbor");
+        console.log("same-session denial");
+        const control = await page.evaluate(async ({ valid, trial, b }) => [
+            (await fetch("/workspaces/" + trial + "/items")).status,
+            (await post("/test/invitations/" + valid, {})).status,
+            (await fetch("/workspaces/" + trial + "/items")).status,
+            (await fetch("/workspaces/" + b + "/items")).status,
+            (await (await fetch("/workspaces/")).json()).map(w => w.id).sort()
+        ], { valid, trial, b });
+        assert.deepEqual(control, [403, 204, 200, 403, [a, trial].sort()]);
+        console.log("permitted control");
+    } finally { await browser.close(); }
+}
+run().catch(() => { console.error("Browser assertion failed."); process.exitCode = 1; }).finally(() => input.close());

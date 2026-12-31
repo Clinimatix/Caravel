@@ -23,6 +23,18 @@ public sealed class Program
         var builder = WebApplication.CreateBuilder(args);
         builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 16 * 1024);
         builder.AddCaravel();
+#if ACCOUNT_JOURNEY_TEST
+        builder.Logging.ClearProviders();
+        builder.WebHost.ConfigureKestrel(server => server.Listen(System.Net.IPAddress.Loopback, 0, endpoint =>
+        {
+            using var key = System.Security.Cryptography.RSA.Create(2048);
+            var request = new System.Security.Cryptography.X509Certificates.CertificateRequest("CN=localhost", key,
+                System.Security.Cryptography.HashAlgorithmName.SHA256, System.Security.Cryptography.RSASignaturePadding.Pkcs1);
+            using var ephemeral = request.CreateSelfSigned(DateTimeOffset.UtcNow.AddMinutes(-1), DateTimeOffset.UtcNow.AddHours(1));
+            endpoint.UseHttps(System.Security.Cryptography.X509Certificates.X509CertificateLoader.LoadPkcs12(
+                ephemeral.Export(System.Security.Cryptography.X509Certificates.X509ContentType.Pfx), (string?)null));
+        }));
+#endif
         var database = builder.Configuration["Caravel:IdentityDatabase"];
         var provider = builder.Configuration["Caravel:DatabaseProvider"] ?? "sqlite";
         if (string.IsNullOrWhiteSpace(database))
@@ -65,7 +77,10 @@ public sealed class Program
             .AddEntityFrameworkStores<IdentityContext>();
         // This sample never sends real mail. Replace capture with a configured transport in an application.
         builder.Services.AddCaravelMailCapture(options => options.From = "noreply@example.invalid");
-        builder.Services.AddScoped<IEmailSender<IdentityUser>, AccountMailSender>();
+        if (builder.Configuration["Caravel:Accounts:PasswordResetPage"] is null)
+            builder.Services.AddScoped<IEmailSender<IdentityUser>, LocalAccountMailSender>();
+        else
+            builder.Services.AddScoped<IEmailSender<IdentityUser>, AccountMailSender>();
         builder.Services.AddAuthorizationBuilder().AddPolicy("Administrator", policy => policy.RequireRole("Administrator"));
         builder.Services.AddValidation();
 
@@ -99,6 +114,8 @@ public sealed class Program
         app.MapGet("/work-items.js", () => Results.File(Path.Combine(app.Environment.WebRootPath, "work-items.js"), "text/javascript"));
         app.MapGet("/work-items.css", () => Results.File(Path.Combine(app.Environment.WebRootPath, "work-items.css"), "text/css"));
         app.MapAccountEndpoints();
+        app.MapAccountScreens(app.Environment.IsDevelopment() && provider == "sqlite" &&
+            builder.Configuration.GetValue<bool>("Caravel:WorkspaceExample"));
         app.MapCaravelAccountEndpoints<IdentityUser>("/auth", new AccountEndpointOptions
         {
             AllowRegistration = builder.Configuration.GetValue<bool>("Caravel:Accounts:AllowRegistration"),
@@ -109,6 +126,10 @@ public sealed class Program
 
         if (await app.ExportCaravelRoutesAsync(args)) return;
         if (await app.SeedDemoAsync(args)) return;
+#if ACCOUNT_JOURNEY_TEST
+        await JourneyTest.Run(app, provider);
+#else
         await app.RunAsync();
+#endif
     }
 }

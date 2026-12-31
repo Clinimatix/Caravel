@@ -41,6 +41,29 @@ HTTPS uses an existing development certificate; provision/trust it explicitly wi
 
 The project namespace is `{{APP_NAME}}Application`. Edit `WorkItems.cs`, `WorkItemEndpoints.cs` and `wwwroot` to change the models, policies and UI. Keep version checks, current permission checks and receipt/outbox transactions together when adapting commands. Persist only references in work that must resolve current recipients. Submitted mail is not proof of delivery, and external sends remain at-least-once.
 
-This small UI supports password sign-in/sign-out and work items. It does not provide complete registration/recovery/MFA screens, team management, OIDC or bearer sign-in. Existing account endpoints are available; registration is disabled by default. Confirmation/reset URL settings must point to pages you implement.
+This small UI supports password sign-in/sign-out and work items. It does not provide complete registration or MFA screens, team management, OIDC or bearer sign-in. Existing account endpoints are available; registration is disabled by default. Supply a confirmation page if you enable registration.
 
 See the [authorized-command guide](https://github.com/Clinimatix/Caravel/blob/main/docs/AUTHORIZED-COMMANDS.md) for retry scope, status codes, retention and browser-memory limits, and [hosting guidance](https://github.com/Clinimatix/Caravel/blob/main/docs/HOSTING.md) before deployment.
+
+## Account walkthrough
+
+From an empty folder run `caravel new {{APP_NAME}} --stack identity` with your installed tool. Open the generated project. Change the heading in `wwwroot/account.html` from "Manage your account" to "Harbor account". The browser logic is in `wwwroot/account.js`. With the local setup above, visit `/account` to sign in and out. Use `/account/reset-password` as your reset page. Keep recovery URLs out of logs and configure the correct HTTPS origin before delivery. The default sender captures mail in memory. No inbox is exposed.
+
+To exercise the full example in a disposable directory, use Node.js with Playwright available to Node and Microsoft Edge installed. Set BROWSER_CHANNEL to chrome to use installed Chrome instead. Run in PowerShell from the generated project after restore. Skip ACCOUNT_HEADING if you kept the original heading.
+
+```powershell
+$env:ACCOUNT_HEADING = 'Harbor account'
+$env:ASPNETCORE_ENVIRONMENT = 'Development'
+$env:Caravel__WorkspaceExample = 'true'
+$env:Caravel__IdentityDatabase = Join-Path $PWD "journey-$([guid]::NewGuid()).db"
+dotnet build --no-restore -p:DefineConstants=ACCOUNT_JOURNEY_TEST
+if ($LASTEXITCODE) { throw 'Build failed' }
+dotnet bin/Debug/net10.0/{{APP_NAME}}.dll
+if ($LASTEXITCODE) { throw 'Journey failed' }
+dotnet bin/Debug/net10.0/{{APP_NAME}}.dll --Readback=true
+if ($LASTEXITCODE) { throw 'Readback failed' }
+```
+
+JourneyTest.cs starts a loopback HTTPS host with a temporary certificate. The isolated browser in journey.cjs accepts that certificate and restricts requests to this host. It signs in as a synthetic editor, checks Marina, signs out and requests recovery. The default sender puts reset data in a URL fragment. The test verifies that the captured link has no query and opens its path and fragment on the test host. A custom PasswordResetPage retains the standard query format, so redact query strings from your logs. It resets the password and opens a fresh browser context to verify the same user and workspace before renaming Marina to Harbor.
+
+AccountJourney.cs uses active membership and CanComplete for edit permission in this Development SQLite example. Two negative invitation fixtures target a second workspace. Each must return 403, leave membership unchanged and deny workspace reads. The test removes edit rights and checks denial in the same session. In the same test host, a valid invitation grants read access to a separate Trial workspace while Private stays inaccessible. All three opaque identifiers resolve through one in-memory invitation store. The invitation route exists only in the test build. The second process reads Harbor from the same file. Choose a new file on each run. Rebuild without the test symbol and unset the example variables to resume normal development. Supply your own invitation store, provider and authorization policy for a real application.

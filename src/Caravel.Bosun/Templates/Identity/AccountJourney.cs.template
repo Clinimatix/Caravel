@@ -1,0 +1,59 @@
+using System.Security.Claims;
+using Caravel.Mail;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+
+namespace Caravel.IdentitySample;
+
+internal static class AccountJourney
+{
+    internal static void MapAccountScreens(this WebApplication app, bool example)
+    {
+        foreach (var path in new[] { "/account", "/account/reset-password", "/account.js" })
+        {
+            app.MapGet(path, (HttpContext http) =>
+            {
+                http.Response.Headers.CacheControl = "no-store";
+                http.Response.Headers["Referrer-Policy"] = "no-referrer";
+                http.Response.Headers.ContentSecurityPolicy = "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
+                var script = path == "/account.js";
+                if (script) return (IResult)Results.File(Path.Combine(app.Environment.WebRootPath, "account.js"), "text/javascript");
+                var page = File.ReadAllText(Path.Combine(app.Environment.WebRootPath, "account.html"));
+                return Results.Content(page.Replace("{{EXAMPLE}}", example ? "true" : "false"), "text/html");
+            });
+        }
+        if (!example) return;
+
+        // This SQLite example treats the work-item editor as the workspace editor.
+        var group = app.MapGroup("/account/example").RequireAuthorization().AddEndpointFilter<RequireAntiforgery>();
+        group.MapPost("/{id:guid}/rename", async Task<IResult> (Guid id, Rename request,
+            ClaimsPrincipal principal, IdentityContext db, CancellationToken ct) =>
+        {
+            var name = request.Name?.Trim();
+            if (name is not { Length: > 0 and <= 100 }) return Results.BadRequest();
+            var actor = principal.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (actor is null) return Results.StatusCode(StatusCodes.Status403Forbidden);
+            var changed = await db.Set<Workspace>().Where(w => w.Id == id &&
+                db.Set<WorkspaceMember>().Any(m => m.WorkspaceId == w.Id && m.UserId == actor && m.Active && m.CanComplete))
+                .ExecuteUpdateAsync(update => update.SetProperty(w => w.Name, name), ct);
+            return changed == 1 ? Results.NoContent() : Results.StatusCode(StatusCodes.Status403Forbidden);
+        });
+    }
+
+    private sealed record Rename(string? Name);
+}
+
+// Keep the default page reset token out of HTTP request URLs.
+internal sealed class LocalAccountMailSender(IMailSender mail) : IEmailSender<IdentityUser>
+{
+    private readonly AccountMailSender sender = new(mail);
+
+    public Task SendConfirmationLinkAsync(IdentityUser user, string email, string confirmationLink) =>
+        sender.SendConfirmationLinkAsync(user, email, confirmationLink);
+
+    public Task SendPasswordResetLinkAsync(IdentityUser user, string email, string resetLink) =>
+        sender.SendPasswordResetLinkAsync(user, email, resetLink.Replace('?', '#'));
+
+    public Task SendPasswordResetCodeAsync(IdentityUser user, string email, string resetCode) =>
+        sender.SendPasswordResetCodeAsync(user, email, resetCode);
+}
